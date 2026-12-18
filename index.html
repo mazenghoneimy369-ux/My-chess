@@ -533,43 +533,47 @@
       return audioCtx;
     }
     function getNoiseBuffer(ctx) {
-      if (noiseBuffer) return noiseBuffer;
-      const len = Math.floor(ctx.sampleRate * 0.075);
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
-      noiseBuffer = buf;
-      return buf;
-    }
-    function playWoodKnock({ freq = 205, q = 3.8, gainPeak = 0.46, delay = 0, duration = 0.068 }) {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime + delay;
-      const noise = ctx.createBufferSource();
-      noise.buffer = getNoiseBuffer(ctx);
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(freq * 2.4, now);
-      filter.Q.setValueAtTime(q, now);
-      const nGain = ctx.createGain();
-      nGain.gain.setValueAtTime(gainPeak * 0.62, now);
-      nGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      noise.connect(filter); filter.connect(nGain); nGain.connect(ctx.destination);
-      noise.start(now);
+  if (noiseBuffer) return noiseBuffer;
+  const len = Math.floor(ctx.sampleRate * 0.032);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.14));
+  noiseBuffer = buf;
+  return buf;
+}
 
-      const osc = ctx.createOscillator();
-      const bodyFilter = ctx.createBiquadFilter();
-      bodyFilter.type = 'lowpass'; bodyFilter.frequency.setValueAtTime(1050, now);
-      const oGain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now);
-      osc.frequency.exponentialRampToValueAtTime(freq * 0.48, now + duration);
-      oGain.gain.setValueAtTime(0.001, now);
-      oGain.gain.linearRampToValueAtTime(gainPeak, now + 0.003);
-      oGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      osc.connect(bodyFilter); bodyFilter.connect(oGain); oGain.connect(ctx.destination);
-      osc.start(now); osc.stop(now + duration + 0.02);
-    }
+function playWoodKnock({ freq = 165, q = 2.6, gainPeak = 0.45, delay = 0, duration = 0.042 } = {}) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime + delay;
+  const noise = ctx.createBufferSource();
+  noise.buffer = getNoiseBuffer(ctx);
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(freq * 2.4, now);
+  filter.Q.setValueAtTime(q, now);
+  const nGain = ctx.createGain();
+  nGain.gain.setValueAtTime(gainPeak * 0.62, now);
+  nGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  noise.connect(filter); filter.connect(nGain); nGain.connect(ctx.destination);
+  noise.start(now);
+
+  const osc = ctx.createOscillator();
+  const bodyFilter = ctx.createBiquadFilter();
+  bodyFilter.type = 'lowpass'; bodyFilter.frequency.setValueAtTime(720, now);
+  const oGain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, now);
+  osc.frequency.exponentialRampToValueAtTime(freq * 0.35, now + duration);
+  oGain.gain.setValueAtTime(0.001, now);
+  oGain.gain.linearRampToValueAtTime(gainPeak, now + 0.003);
+  oGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  osc.connect(bodyFilter); bodyFilter.connect(oGain); oGain.connect(ctx.destination);
+  osc.start(now); osc.stop(now + duration + 0.02);
+}
+
+function playMoveSound() { playWoodKnock({ freq: 175, q: 2.6, gainPeak: 0.45, duration: 0.04 }); }
+    
     function playNote({ freq, duration = 0.16, gainPeak = 0.12, delay = 0, type = 'sine' }) {
       const ctx = getAudioCtx();
       if (!ctx) return;
