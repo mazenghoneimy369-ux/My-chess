@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>أكاديمية الافتتاح الإيطالي — Chessfactor Pro</title>
+  <title>أكاديمية الافتتاحات — Chessfactor Pro</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -52,27 +52,94 @@
       border-radius: 999px;
       cursor: pointer;
     }
+
+    /* 1. قائمة الافتتاحيات الديناميكية (أيقونات تحت بعضها) */
+    .openings-hub {
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hub-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .openings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .opening-tile {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: var(--text);
+      cursor: pointer;
+      text-align: right;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .opening-tile:hover { border-color: #38bdf8; }
+    .opening-tile.active {
+      border-color: var(--accent);
+      background: rgba(34,197,94,0.14);
+    }
+    .tile-left { display: flex; align-items: center; gap: 10px; }
+    .tile-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+    .tile-title { font-weight: 700; font-size: 0.95rem; }
+    .tile-sub { font-size: 0.76rem; color: var(--muted); }
+    .tile-arrow { color: #94a3b8; font-size: 1rem; }
+
+    .active-opening-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .back-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #38bdf8;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .active-opening-label { font-weight: 700; font-size: 0.92rem; }
+
     .bar {
       display: flex;
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 4px;
-    }
-    .pill {
-      flex: 0 0 auto;
-      padding: 8px 12px;
-      border-radius: 999px;
-      border: 1px solid #334155;
-      background: var(--card);
-      color: var(--text);
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .pill.active {
-      background: #38bdf8;
-      color: #0f172a;
-      border-color: #38bdf8;
     }
     .line-pill {
       flex: 0 0 auto;
@@ -135,18 +202,31 @@
       font-weight: 700;
       user-select: none;
     }
-    .board {
-      direction: ltr;
+    .board-stage {
+      position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      grid-template-rows: repeat(8, minmax(0, 1fr));
       border-radius: 8px;
       overflow: hidden;
       border: 2px solid #475569;
+    }
+    .board {
+      direction: ltr;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-rows: repeat(8, minmax(0, 1fr));
       user-select: none;
       touch-action: manipulation;
+    }
+    .arrows-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
     }
     .sq {
       width: 100%;
@@ -175,6 +255,18 @@
     .selected { background: var(--sel) !important; }
     .opp-sq { box-shadow: inset 0 0 0 4px #38bdf8; }
     .hint-sq { box-shadow: inset 0 0 0 4px var(--warn); }
+
+    .arrow-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .leg-dot { width: 12px; height: 4px; border-radius: 99px; display: inline-block; }
 
     .nav-bar {
       display: grid;
@@ -267,6 +359,8 @@
     .modal {
       width: 100%;
       max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
       background: var(--card);
       border: 1px solid #475569;
       border-radius: 14px;
@@ -276,79 +370,122 @@
       gap: 10px;
     }
     .modal h2 { margin: 0; font-size: 1rem; }
-    textarea {
+    .modal input, .modal textarea {
       width: 100%;
-      min-height: 130px;
       background: #0f172a;
       color: var(--text);
       border: 1px solid #475569;
       border-radius: 8px;
-      padding: 10px;
+      padding: 9px;
+      font-size: 0.84rem;
+    }
+    .modal textarea {
+      min-height: 110px;
       font-family: ui-monospace, SFMono-Regular, monospace;
-      font-size: 0.82rem;
       direction: ltr;
     }
     .modal-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .modal-row button { flex: 1; padding: 9px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
+    .modal-row button { flex: 1 1 120px; padding: 9px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
+    .helper-note { font-size: 0.76rem; color: var(--muted); line-height: 1.45; }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <h1>أكاديمية الافتتاح الإيطالي ♟️</h1>
+      <h1>أكاديمية الافتتاحات ♟️</h1>
       <div class="meta-row">
         <span id="totalStats"></span>
         <span class="badge-review" id="reviewBadge" title="الانتقال لتفريع يحتاج مراجعة"></span>
       </div>
     </header>
 
-    <div class="bar" id="chaptersBar"></div>
-    <div class="bar" id="linesBar"></div>
-    <div class="progress" id="progress"></div>
-
-    <div class="board-frame">
-      <div class="board-grid-wrap">
-        <div class="ranks" id="ranks"></div>
-        <div class="board" id="board"></div>
-        <div class="files" id="files"></div>
+    <!-- شاشة الأيقونات الديناميكية للافتتاحيات -->
+    <section class="openings-hub" id="openingsHub">
+      <div class="hub-head">
+        <span>اختر افتتاحاً لفتح تفريعاته</span>
+        <span id="openingsCount"></span>
       </div>
-      <div class="nav-bar">
-        <button class="nav-btn" id="firstBtn" title="البداية">|&lt;</button>
-        <button class="nav-btn" id="prevBtn" title="رجوع">&lt;</button>
-        <button class="nav-btn" id="nextBtn" title="تقدم">&gt;</button>
-        <button class="nav-btn" id="lastBtn" title="النهاية">&gt;|</button>
-        <button class="nav-btn" id="exploreBtn" title="وضع استكشاف حر">استكشاف</button>
-        <button class="nav-btn" id="flipBtn" title="قلب الرقعة">⇄</button>
+      <div class="openings-stack" id="openingsStack"></div>
+    </section>
+
+    <!-- شريط الافتتاح المختار وتفريعاته -->
+    <div id="trainingWorkspace" style="display:none; flex-direction:column; gap:10px;">
+      <div class="active-opening-bar">
+        <div class="active-opening-label" id="activeOpeningLabel"></div>
+        <button class="back-btn" id="backToHubBtn">← كل الافتتاحيات</button>
+      </div>
+      <div class="bar" id="linesBar"></div>
+      <div class="progress" id="progress"></div>
+
+      <div class="board-frame">
+        <div class="board-grid-wrap">
+          <div class="ranks" id="ranks"></div>
+          <div class="board-stage">
+            <div class="board" id="board"></div>
+            <svg class="arrows-svg" id="arrowsSvg" viewBox="0 0 800 800" aria-hidden="true">
+              <defs>
+                <marker id="headGreen" markerWidth="6" markerHeight="6" refX="4.2" refY="3" orient="auto">
+                  <path d="M0,0 L6,3 L0,6 Z" fill="#22c55e" />
+                </marker>
+                <marker id="headRed" markerWidth="6" markerHeight="6" refX="4.2" refY="3" orient="auto">
+                  <path d="M0,0 L6,3 L0,6 Z" fill="#ef4444" />
+                </marker>
+              </defs>
+            </svg>
+          </div>
+          <div class="files" id="files"></div>
+        </div>
+        <div class="arrow-legend" id="arrowLegend">
+          <span class="leg-item"><span class="leg-dot" style="background:#22c55e;"></span>أخضر: مسار النقلة</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#ef4444;"></span>أحمر: أكل / مهاجمة / تهديد</span>
+        </div>
+        <div class="nav-bar">
+          <button class="nav-btn" id="firstBtn" title="البداية">|&lt;</button>
+          <button class="nav-btn" id="prevBtn" title="رجوع">&lt;</button>
+          <button class="nav-btn" id="nextBtn" title="تقدم">&gt;</button>
+          <button class="nav-btn" id="lastBtn" title="النهاية">&gt;|</button>
+          <button class="nav-btn" id="exploreBtn" title="وضع استكشاف حر">استكشاف</button>
+          <button class="nav-btn" id="flipBtn" title="قلب الرقعة">⇄</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="step-row">
+          <div class="step-title" id="stepTitle"></div>
+          <div class="score-pill" id="drillStats"></div>
+        </div>
+        <div class="desc" id="stepDesc"></div>
+        <div class="plan" id="planBox"></div>
+        <div class="pgn-strip" id="pgnStrip"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="actions">
+          <button class="act btn-hint" id="hintBtn">تلميح</button>
+          <button class="act btn-quiz" id="quizBtn">Quiz</button>
+          <button class="act btn-icon" id="soundBtn" title="تبديل الصوت">🔊</button>
+          <button class="act btn-icon" id="ioBtn" title="إضافة افتتاح / PGN / JSON">إضافة / JSON</button>
+          <button class="act btn-reset" id="resetBtn">إعادة</button>
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="step-row">
-        <div class="step-title" id="stepTitle"></div>
-        <div class="score-pill" id="drillStats"></div>
-      </div>
-      <div class="desc" id="stepDesc"></div>
-      <div class="plan" id="planBox"></div>
-      <div class="pgn-strip" id="pgnStrip"></div>
-      <div class="feedback" id="feedback"></div>
-      <div class="actions">
-        <button class="act btn-hint" id="hintBtn">تلميح</button>
-        <button class="act btn-quiz" id="quizBtn">Quiz</button>
-        <button class="act btn-icon" id="soundBtn" title="تبديل الصوت">🔊</button>
-        <button class="act btn-icon" id="ioBtn" title="استيراد/تصدير PGN وJSON">PGN/JSON</button>
-        <button class="act btn-reset" id="resetBtn">إعادة</button>
-      </div>
-    </div>
+    <!-- زر سريع لإضافة افتتاح حتى من شاشة الأيقونات -->
+    <button class="act btn-icon" id="hubAddBtn" style="width:100%;">+ إضافة افتتاح جديد أو تصدير openings.json</button>
   </div>
 
   <div class="modal-backdrop" id="ioModal">
     <div class="modal">
-      <h2>استيراد PGN جديد أو تصدير/استيراد تقدم JSON</h2>
-      <input id="customTitle" type="text" placeholder="اسم التفريع المخصص (مثال: Italian Custom)" style="padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;" />
-      <textarea id="ioArea" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 ... أو الصق JSON التقدم هنا"></textarea>
+      <h2>إدارة الافتتاحيات وملف openings.json</h2>
+      <div class="helper-note">
+        لإضافة افتتاح يظهر <strong>لكل الناس</strong> بدون تعديل الكود: اضغط «تصدير openings.json» وارفع الملف بجانب <code>index.html</code> على الاستضافة أو GitHub.
+      </div>
+      <input id="openingIcon" type="text" placeholder="أيقونة الافتتاح (مثال: ⚔️ أو 🛡️ أو 👑)" maxlength="4" />
+      <input id="openingTitle" type="text" placeholder="اسم الافتتاح (مثال: الدفاع الصقلي Sicilian)" />
+      <input id="lineName" type="text" placeholder="اسم التفريع الأول (مثال: Open Sicilian)" />
+      <input id="linePlan" type="text" placeholder="خطة التفريع باختصار" />
+      <textarea id="ioArea" placeholder="1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 ... أو الصق JSON كامل هنا"></textarea>
       <div class="modal-row">
-        <button id="addPgnBtn" style="background:#22c55e;color:#0f172a;">إضافة كـ PGN</button>
-        <button id="exportJsonBtn" style="background:#38bdf8;color:#0f172a;">تصدير JSON</button>
+        <button id="addOpeningBtn" style="background:#22c55e;color:#0f172a;">إضافة كـ افتتاح جديد</button>
+        <button id="exportOpeningsFileBtn" style="background:#38bdf8;color:#0f172a;">تصدير openings.json</button>
         <button id="importJsonBtn" style="background:#f59e0b;color:#0f172a;">استيراد JSON</button>
         <button id="closeModalBtn" style="background:#334155;color:#fff;">إغلاق</button>
       </div>
@@ -370,14 +507,12 @@
 
     const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
     const FILES = ['a','b','c','d','e','f','g','h'];
-    const STORAGE_KEY = 'chessfactor_italian_pro_v1';
+    const STORAGE_KEY = 'chessfactor_openings_hub_v1';
     const SOUND_KEY = 'chessfactor_sound_enabled_v1';
 
-    // --- نظام صوت شبيه بـ Chess.com (نبضة خشبية مفلترة + نغمة إتمام الجزء) ---
+    // --- نظام صوت شبيه بـ Chess.com ---
     let soundEnabled = localStorage.getItem(SOUND_KEY) !== '0';
-    let audioCtx = null;
-    let noiseBuffer = null;
-
+    let audioCtx = null, noiseBuffer = null;
     function getAudioCtx() {
       if (!soundEnabled) return null;
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -386,7 +521,6 @@
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       return audioCtx;
     }
-
     function getNoiseBuffer(ctx) {
       if (noiseBuffer) return noiseBuffer;
       const len = Math.floor(ctx.sampleRate * 0.08);
@@ -396,12 +530,10 @@
       noiseBuffer = buf;
       return buf;
     }
-
     function playWoodKnock({ freq = 195, q = 3.2, gainPeak = 0.42, delay = 0, duration = 0.075 }) {
       const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime + delay;
-
       const noise = ctx.createBufferSource();
       noise.buffer = getNoiseBuffer(ctx);
       const filter = ctx.createBiquadFilter();
@@ -411,15 +543,12 @@
       const nGain = ctx.createGain();
       nGain.gain.setValueAtTime(gainPeak * 0.55, now);
       nGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      noise.connect(filter);
-      filter.connect(nGain);
-      nGain.connect(ctx.destination);
+      noise.connect(filter); filter.connect(nGain); nGain.connect(ctx.destination);
       noise.start(now);
 
       const osc = ctx.createOscillator();
       const bodyFilter = ctx.createBiquadFilter();
-      bodyFilter.type = 'lowpass';
-      bodyFilter.frequency.setValueAtTime(920, now);
+      bodyFilter.type = 'lowpass'; bodyFilter.frequency.setValueAtTime(920, now);
       const oGain = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, now);
@@ -427,13 +556,9 @@
       oGain.gain.setValueAtTime(0.001, now);
       oGain.gain.linearRampToValueAtTime(gainPeak, now + 0.004);
       oGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      osc.connect(bodyFilter);
-      bodyFilter.connect(oGain);
-      oGain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + duration + 0.02);
+      osc.connect(bodyFilter); bodyFilter.connect(oGain); oGain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + duration + 0.02);
     }
-
     function playNote({ freq, duration = 0.18, gainPeak = 0.14, delay = 0, type = 'sine' }) {
       const ctx = getAudioCtx();
       if (!ctx) return;
@@ -445,12 +570,9 @@
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + duration + 0.03);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + duration + 0.03);
     }
-
     function playMoveSound() { playWoodKnock({ freq: 205, q: 3.4, gainPeak: 0.45, duration: 0.07 }); }
     function playCaptureSound() {
       playWoodKnock({ freq: 165, q: 2.5, gainPeak: 0.56, duration: 0.095 });
@@ -473,7 +595,6 @@
       playNote({ freq: 659.25, duration: 0.16, gainPeak: 0.14, delay: 0.11 });
       playNote({ freq: 783.99, duration: 0.28, gainPeak: 0.16, delay: 0.22 });
     }
-
     function playSoundForMove(stBefore, mv, san = '') {
       const isCapture = Boolean(stBefore.board[mv.to.r][mv.to.c] || mv.ep || san.includes('x'));
       if (mv.castle) playCastleSound();
@@ -482,10 +603,13 @@
       if (san.includes('+') || san.includes('#')) setTimeout(() => playCheckSound(), 85);
     }
 
-    const CHAPTERS = [
+    // الافتتاحات الأساسية (تظهر كأيقونات ديناميكية)
+    const DEFAULT_OPENINGS = [
       {
-        id: 'giuoco-piano',
-        title: '1. Giuoco Piano',
+        id: 'italian-game',
+        icon: '🇮🇹',
+        title: 'الافتتاح الإيطالي',
+        subtitle: 'Giuoco Piano • Greco • Pianissimo • Two Knights',
         lines: [
           {
             id: 'main-d6',
@@ -495,108 +619,24 @@
             notes: { 0: 'السيطرة على المركز.', 2: 'مهاجمة e5.', 4: 'الضغط على f7.', 6: 'تأمين الملك.', 8: 'تحضير لكسر الوسط.', 10: 'كسر المركز.', 12: 'استعادة البيدق.', 14: 'إكمال انتشار الأحصنة.', 16: 'ربط الرخ في الوسط.', 18: 'تثبيت d4 وتجهيز Middle Game.' }
           },
           {
-            id: 'hungarian',
-            name: 'Hungarian (3...Be7)',
-            plan: 'بناء صلب بـ d3 وO-O وNbd2.',
-            pgn: 'e4 e5 Nf3 Nc6 Bc4 Be7 d3 Nf6 O-O O-O Nbd2 d6 c3',
-            notes: { 6: 'دعم e4 بهدوء.', 10: 'تبييت قصير.', 14: 'تطوير الحصان الثاني.' }
-          }
-        ]
-      },
-      {
-        id: 'greco-gambit',
-        title: '2. Greco Gambit',
-        lines: [
-          {
             id: 'greco-modern',
-            name: 'Modern Line (6.e5)',
+            name: 'Greco Gambit (6.e5)',
             plan: 'دفع e5 لكسب مساحة وتفكيك دفاع الأسود.',
             pgn: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 e5 Ng4 cxd4 Bb6 O-O',
             notes: { 10: 'الاندفاع الحديث في Greco Gambit.', 14: 'استعادة التوازن بضغط قوي.' }
           },
-          {
-            id: 'greco-traditional',
-            name: 'Traditional (6.cxd4 Bb4+)',
-            plan: 'التضحية بالبيدق مقابل سرعة الانتشار والهجوم.',
-            pgn: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 Nxe4 O-O Nxc3 bxc3 Bxc3 Ba3',
-            notes: { 12: 'تضحية جريئة لكسب tempo.', 16: 'تبييت والضغط على العمود المفتوح.' }
-          },
-          {
-            id: 'center-trap',
-            name: 'فخ الهجوم المركزي',
-            plan: 'استغلال أخطاء الأسود بعد 5.d4.',
-            pgn: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Bd2 Bxd2+ Nbxd2',
-            notes: { 10: 'بدء الهجوم المركزي.', 16: 'تطوير متناسق مع ضغط مستمر.' }
-          }
-        ]
-      },
-      {
-        id: 'pianissimo',
-        title: '3. Pianissimo',
-        lines: [
-          {
-            id: 'd3-nbd2',
-            name: 'd3 + Nbd2 + c3',
-            plan: 'مرونة عالية قبل كسر الوسط أو الهجوم على الجناح.',
-            pgn: 'e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 O-O d6 c3 h6 Nbd2 Ba7 Re1',
-            notes: { 6: 'حماية e4 بدون توتر.', 14: 'إعادة تموضع الحصان.', 18: 'جاهز للـ Middle Game.' }
-          }
-        ]
-      },
-      {
-        id: 'two-knights',
-        title: '4. Two Knights & Tactics',
-        lines: [
           {
             id: 'fried-liver',
             name: 'Fried Liver (Ng5)',
             plan: 'ضغط مباشر على f7 وفتح معركة تكتيكية.',
             pgn: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6',
             notes: { 6: 'مهاجمة f7.', 10: 'تضحية Fried Liver.', 12: 'كش بالوزير وفتح الهجوم.' }
-          },
-          {
-            id: 'traxler-prep',
-            name: 'ضد 4...Bc5 (Nxf7)',
-            plan: 'الرد التكتيكي على دفاع الأسود.',
-            pgn: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Nxf7 Bxf2+ Kxf2',
-            notes: { 8: 'الانتباه لتفريعات f7.' }
-          },
-          {
-            id: 'legal-trap',
-            name: 'فخ Legal’s Mate',
-            plan: 'التضحية بالوزير ثم كش على f7 وإكمال الفخ.',
-            pgn: 'e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#',
-            notes: { 10: 'طعم Nxe5.', 12: 'تضحية الوزير.', 14: 'كش على f7.' }
           }
         ]
-      },
-      {
-        id: 'gambits-sides',
-        title: '5. Gambits & Sides',
-        lines: [
-          {
-            id: 'evans-gambit',
-            name: 'Evans Gambit (4.b4)',
-            plan: 'تضحية b4 لكسب المركز والسرعة.',
-            pgn: 'e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4 O-O',
-            notes: { 6: 'تضحية Evans Gambit.', 12: 'كسب المركز بالبيدق d4.' }
-          },
-          {
-            id: 'scotch-gambit',
-            name: 'Scotch Gambit (4.d4)',
-            plan: 'فتح الوسط مبكراً.',
-            pgn: 'e4 e5 Nf3 Nc6 Bc4 Bc5 d4 exd4 Nxd4',
-            notes: { 6: 'فتح المركز فوراً.' }
-          }
-        ]
-      },
-      {
-        id: 'custom-pgn',
-        title: '6. تفريعاتي (PGN)',
-        lines: []
       }
     ];
 
+    // --- محرك شطرنج ---
     function cloneState(st) {
       return { board: st.board.map(r => r.slice()), turn: st.turn, castling: { ...st.castling }, ep: st.ep ? { ...st.ep } : null };
     }
@@ -761,8 +801,7 @@
       if (clean === 'O-O-O' || clean === '0-0-0') return legal.find(m => m.castle === 'Q') || null;
       let promo = null, s = clean;
       if (s.includes('=')) {
-        const parts = s.split('=');
-        s = parts[0];
+        const parts = s.split('='); s = parts[0];
         promo = parts[1][0].toUpperCase();
         if (st.turn === 'b') promo = promo.toLowerCase();
       }
@@ -783,22 +822,55 @@
       }) || null;
     }
 
+    // --- التخزين ودمج openings.json ---
     function loadStore() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        return { progress: raw.progress || {}, drills: raw.drills || {}, customLines: raw.customLines || [] };
-      } catch { return { progress: {}, drills: {}, customLines: [] }; }
+        return {
+          progress: raw.progress || {},
+          drills: raw.drills || {},
+          customOpenings: Array.isArray(raw.customOpenings) ? raw.customOpenings : []
+        };
+      } catch { return { progress: {}, drills: {}, customOpenings: [] }; }
     }
     let store = loadStore();
-    CHAPTERS[CHAPTERS.length - 1].lines = store.customLines;
+    let OPENINGS = [...DEFAULT_OPENINGS, ...store.customOpenings];
     function saveStore() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {} }
 
-    const chaptersBarEl = document.getElementById('chaptersBar');
+    function mergeOpeningsList(list) {
+      if (!Array.isArray(list)) return;
+      const map = new Map(OPENINGS.map(o => [o.id, o]));
+      list.forEach(item => {
+        if (item && item.id && item.title && Array.isArray(item.lines)) map.set(item.id, item);
+      });
+      OPENINGS = Array.from(map.values());
+    }
+
+    async function tryLoadExternalOpenings() {
+      try {
+        const res = await fetch('./openings.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : data.openings;
+        mergeOpeningsList(list);
+        renderOpeningsHub();
+        renderHeaderStats();
+      } catch { /* يعمل عادي بدون ملف خارجي */ }
+    }
+
+    // عناصر الواجهة
+    const openingsHubEl = document.getElementById('openingsHub');
+    const openingsStackEl = document.getElementById('openingsStack');
+    const openingsCountEl = document.getElementById('openingsCount');
+    const workspaceEl = document.getElementById('trainingWorkspace');
+    const activeOpeningLabelEl = document.getElementById('activeOpeningLabel');
     const linesBarEl = document.getElementById('linesBar');
     const progressEl = document.getElementById('progress');
     const totalStatsEl = document.getElementById('totalStats');
     const reviewBadgeEl = document.getElementById('reviewBadge');
     const boardEl = document.getElementById('board');
+    const arrowsSvgEl = document.getElementById('arrowsSvg');
+    const arrowLegendEl = document.getElementById('arrowLegend');
     const titleEl = document.getElementById('stepTitle');
     const drillStatsEl = document.getElementById('drillStats');
     const descEl = document.getElementById('stepDesc');
@@ -810,16 +882,17 @@
     const exploreBtn = document.getElementById('exploreBtn');
     const ioModal = document.getElementById('ioModal');
 
-    let chapterIndex = 0, lineIndex = 0, plyIndex = 0, viewIndex = 0;
+    let openingIndex = 0, lineIndex = 0, plyIndex = 0, viewIndex = 0;
+    let inWorkspace = false;
     let historyStates = [parseFen(START_FEN)];
     let expectedMoves = [];
     let selected = null, oppHighlight = null, showHint = false, locked = false, replyTimer = null;
     let flipped = false, quizMode = false, exploreMode = false;
     let exploreState = null, exploreSelected = null;
 
-    function lineKey(ch, ln) { return `${ch.id}:${ln.id}`; }
-    function currentChapter() { return CHAPTERS[chapterIndex]; }
-    function currentLine() { return currentChapter().lines[lineIndex] || null; }
+    function lineKey(op, ln) { return `${op.id}:${ln.id}`; }
+    function currentOpening() { return OPENINGS[openingIndex]; }
+    function currentLine() { return currentOpening()?.lines[lineIndex] || null; }
 
     function buildLineMoves(ln) {
       if (!ln) return [];
@@ -835,15 +908,15 @@
       return out;
     }
 
-    function needsReview(ch, ln) {
-      const d = store.drills[lineKey(ch, ln)];
+    function needsReview(op, ln) {
+      const d = store.drills[lineKey(op, ln)];
       return Boolean(d && (d.errors > 0 || d.hints > 0));
     }
 
     function findNextReviewLine() {
-      for (let ci = 0; ci < CHAPTERS.length; ci++) {
-        for (let li = 0; li < CHAPTERS[ci].lines.length; li++) {
-          if (needsReview(CHAPTERS[ci], CHAPTERS[ci].lines[li])) return { ci, li };
+      for (let oi = 0; oi < OPENINGS.length; oi++) {
+        for (let li = 0; li < OPENINGS[oi].lines.length; li++) {
+          if (needsReview(OPENINGS[oi], OPENINGS[oi].lines[li])) return { oi, li };
         }
       }
       return null;
@@ -852,8 +925,7 @@
     function initCoords() {
       const ranksEl = document.getElementById('ranks');
       const filesEl = document.getElementById('files');
-      ranksEl.innerHTML = '';
-      filesEl.innerHTML = '';
+      ranksEl.innerHTML = ''; filesEl.innerHTML = '';
       const rankOrder = flipped ? [1,2,3,4,5,6,7,8] : [8,7,6,5,4,3,2,1];
       const fileOrder = flipped ? [...FILES].reverse() : FILES;
       rankOrder.forEach(r => { const d = document.createElement('div'); d.textContent = r; ranksEl.appendChild(d); });
@@ -862,62 +934,65 @@
 
     function renderHeaderStats() {
       let total = 0, done = 0, reviewCount = 0;
-      CHAPTERS.forEach(ch => ch.lines.forEach(ln => {
+      OPENINGS.forEach(op => op.lines.forEach(ln => {
         total++;
         const seq = buildLineMoves(ln);
-        if ((store.progress[lineKey(ch, ln)] || 0) >= seq.length && seq.length > 0) done++;
-        if (needsReview(ch, ln)) reviewCount++;
+        if ((store.progress[lineKey(op, ln)] || 0) >= seq.length && seq.length > 0) done++;
+        if (needsReview(op, ln)) reviewCount++;
       }));
       totalStatsEl.textContent = `إتمام التفريعات: ${done} / ${total}`;
       reviewBadgeEl.textContent = reviewCount ? `راجع دول الأول (${reviewCount})` : 'لا توجد أخطاء للمراجعة';
+      openingsCountEl.textContent = `${OPENINGS.length} افتتاحات`;
     }
 
-    function renderChaptersBar() {
-      chaptersBarEl.innerHTML = '';
-      CHAPTERS.forEach((ch, idx) => {
+    function renderOpeningsHub() {
+      openingsStackEl.innerHTML = '';
+      OPENINGS.forEach((op, idx) => {
         const btn = document.createElement('button');
-        btn.className = `pill ${idx === chapterIndex ? 'active' : ''}`;
-        btn.textContent = ch.title;
-        btn.addEventListener('click', () => startLine(idx, 0));
-        chaptersBarEl.appendChild(btn);
+        btn.className = `opening-tile ${inWorkspace && idx === openingIndex ? 'active' : ''}`;
+        btn.innerHTML = `
+          <div class="tile-left">
+            <div class="tile-icon">${op.icon || '♟️'}</div>
+            <div>
+              <div class="tile-title">${op.title}</div>
+              <div class="tile-sub">${op.subtitle || `${op.lines.length} تفريعات`}</div>
+            </div>
+          </div>
+          <div class="tile-arrow">←</div>
+        `;
+        btn.addEventListener('click', () => {
+          inWorkspace = true;
+          openingsHubEl.style.display = 'none';
+          workspaceEl.style.display = 'flex';
+          startOpeningLine(idx, 0);
+        });
+        openingsStackEl.appendChild(btn);
       });
     }
 
     function renderLinesBar() {
-      const ch = currentChapter();
+      const op = currentOpening();
       linesBarEl.innerHTML = '';
-      if (!ch.lines.length) {
-        const span = document.createElement('span');
-        span.style.fontSize = '0.8rem';
-        span.style.color = '#94a3b8';
-        span.textContent = 'لا توجد تفريعات مضافة بعد — اضغط PGN/JSON لإضافة تفريع.';
-        linesBarEl.appendChild(span);
-        return;
-      }
-      ch.lines.forEach((ln, idx) => {
+      op.lines.forEach((ln, idx) => {
         const seq = buildLineMoves(ln);
-        const done = store.progress[lineKey(ch, ln)] || 0;
+        const done = store.progress[lineKey(op, ln)] || 0;
         const btn = document.createElement('button');
-        btn.className = `line-pill ${idx === lineIndex ? 'active' : ''} ${needsReview(ch, ln) ? 'needs-review' : ''}`;
-        btn.innerHTML = `${needsReview(ch, ln) ? '<span class="dot-warn"></span>' : ''}${ln.name} (${done}/${seq.length})`;
-        btn.addEventListener('click', () => startLine(chapterIndex, idx));
+        btn.className = `line-pill ${idx === lineIndex ? 'active' : ''} ${needsReview(op, ln) ? 'needs-review' : ''}`;
+        btn.innerHTML = `${needsReview(op, ln) ? '<span class="dot-warn"></span>' : ''}${ln.name} (${done}/${seq.length})`;
+        btn.addEventListener('click', () => startOpeningLine(openingIndex, idx));
         linesBarEl.appendChild(btn);
       });
     }
 
-    function startLine(cIdx, lIdx = 0) {
+    function startOpeningLine(oIdx, lIdx = 0) {
       clearTimeout(replyTimer);
-      chapterIndex = cIdx;
-      lineIndex = lIdx;
-      plyIndex = 0;
-      viewIndex = 0;
-      exploreMode = false;
-      exploreState = null;
-      exploreSelected = null;
+      openingIndex = oIdx; lineIndex = lIdx; plyIndex = 0; viewIndex = 0;
+      exploreMode = false; exploreState = null; exploreSelected = null;
       selected = null; oppHighlight = null; showHint = false; locked = false;
       historyStates = [parseFen(START_FEN)];
       expectedMoves = buildLineMoves(currentLine());
-      renderChaptersBar();
+      activeOpeningLabelEl.textContent = `${currentOpening().icon || '♟️'} ${currentOpening().title}`;
+      renderOpeningsHub();
       renderLinesBar();
       renderHeaderStats();
       syncUI();
@@ -925,38 +1000,116 @@
     }
 
     function syncUI() {
-      const ch = currentChapter(), ln = currentLine();
+      const op = currentOpening(), ln = currentLine();
       exploreBtn.classList.toggle('active', exploreMode);
       quizBtn.classList.toggle('active', quizMode);
       soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+      arrowLegendEl.style.display = quizMode ? 'none' : 'flex';
       pgnStripEl.classList.toggle('blurred', quizMode && plyIndex < expectedMoves.length);
 
-      if (!ln || !expectedMoves.length) {
-        progressEl.textContent = ch.title;
-        titleEl.textContent = 'أضف تفريع PGN';
-        descEl.textContent = 'استخدم زر PGN/JSON لإضافة تفريعك الخاص.';
-        planBoxEl.textContent = '';
-        pgnStripEl.textContent = '';
-        drillStatsEl.textContent = 'أخطاء: 0 | تلميحات: 0';
-        return;
-      }
-
-      const d = store.drills[lineKey(ch, ln)] || { errors: 0, hints: 0 };
+      if (!ln || !expectedMoves.length) return;
+      const d = store.drills[lineKey(op, ln)] || { errors: 0, hints: 0 };
       drillStatsEl.textContent = `أخطاء: ${d.errors} | تلميحات: ${d.hints}`;
       const moveNum = Math.floor(plyIndex / 2) + 1;
       progressEl.textContent = exploreMode
-        ? `${ch.title} • ${ln.name} — وضع استكشاف حر`
-        : `${ch.title} • ${ln.name} — النقلة ${moveNum} (معاينة ${viewIndex}/${plyIndex})`;
+        ? `${ln.name} — وضع استكشاف حر`
+        : `${ln.name} — النقلة ${moveNum} (معاينة ${viewIndex}/${plyIndex})`;
 
       const cur = expectedMoves[Math.min(plyIndex, expectedMoves.length - 1)];
       titleEl.textContent = plyIndex >= expectedMoves.length ? 'اكتمل التفريع' : `${moveNum}. ${cur.san}`;
       descEl.textContent = quizMode && plyIndex < expectedMoves.length
-        ? 'وضع Quiz: الملاحظات مخفية — نفّذ النقلة الصحيحة.'
+        ? 'وضع Quiz: الأسهم والملاحظات مخفية — نفّذ النقلة من ذاكرتك.'
         : (cur ? cur.note : 'ممتاز، خلصت التفريع ده.');
-      planBoxEl.textContent = ln.plan || 'تفريع PGN مخصص.';
+      planBoxEl.textContent = ln.plan || '';
       pgnStripEl.textContent = expectedMoves.map((m, i) => (i % 2 === 0 ? `${Math.floor(i/2)+1}. ${m.san}` : m.san)).join(' ');
       feedbackEl.className = 'feedback';
       feedbackEl.textContent = '';
+    }
+
+    // --- رسم الأسهم الخضراء (الانتقال) والحمراء (الأكل / المهاجمة / التهديد) ---
+    function sqCenter(r, c) {
+      const vr = flipped ? 7 - r : r;
+      const vc = flipped ? 7 - c : c;
+      return { x: vc * 100 + 50, y: vr * 100 + 50 };
+    }
+
+    function drawArrow(from, to, color, markerId) {
+      const p1 = sqCenter(from.r, from.c);
+      const p2 = sqCenter(to.r, to.c);
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      const startX = p1.x + ux * 18, startY = p1.y + uy * 18;
+      const endX = p2.x - ux * 24, endY = p2.y - uy * 24;
+
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', startX); line.setAttribute('y1', startY);
+      line.setAttribute('x2', endX); line.setAttribute('y2', endY);
+      line.setAttribute('stroke', color);
+      line.setAttribute('stroke-width', '13');
+      line.setAttribute('stroke-linecap', 'round');
+      line.setAttribute('opacity', '0.88');
+      line.setAttribute('marker-end', `url(#${markerId})`);
+      arrowsSvgEl.appendChild(line);
+    }
+
+    function findAttackTargets(board, r, c, piece) {
+      const w = isWhitePiece(piece);
+      const type = piece.toUpperCase();
+      const targets = [];
+      const checkSq = (tr, tc) => {
+        if (tr < 0 || tr > 7 || tc < 0 || tc > 7) return;
+        const t = board[tr][tc];
+        if (t && isWhitePiece(t) !== w) targets.push({ r: tr, c: tc });
+      };
+      if (type === 'P') {
+        const dir = w ? -1 : 1;
+        checkSq(r + dir, c - 1); checkSq(r + dir, c + 1);
+      } else if (type === 'N') {
+        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) checkSq(r + dr, c + dc);
+      } else if (type === 'B' || type === 'R' || type === 'Q') {
+        const dirs = [];
+        if (type !== 'R') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+        if (type !== 'B') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr, nc = c + dc;
+          while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+            const t = board[nr][nc];
+            if (t) { if (isWhitePiece(t) !== w) targets.push({ r: nr, c: nc }); break; }
+            nr += dr; nc += dc;
+          }
+        }
+      } else if (type === 'K') {
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) checkSq(r + dr, c + dc);
+      }
+      return targets;
+    }
+
+    function renderArrows() {
+      // إزالة الأسهم القديمة مع الحفاظ على <defs>
+      const defs = arrowsSvgEl.querySelector('defs');
+      arrowsSvgEl.innerHTML = '';
+      if (defs) arrowsSvgEl.appendChild(defs);
+
+      // 4. في وضع Quiz نخفي كل الأسهم نهائياً
+      if (quizMode || exploreMode) return;
+
+      const st = historyStates[viewIndex];
+      const cur = expectedMoves[plyIndex];
+      if (!st || !cur || viewIndex !== plyIndex || plyIndex >= expectedMoves.length) return;
+
+      // السهم الأخضر: يوضح القطعة وانتقالها
+      drawArrow(cur.mv.from, cur.mv.to, '#22c55e', 'headGreen');
+
+      // السهم الأحمر: يوضح الأكل المباشر أو المهاجمة/التهديد
+      const targetPiece = st.board[cur.mv.to.r][cur.mv.to.c];
+      if (targetPiece || cur.mv.ep) {
+        drawArrow(cur.mv.from, cur.mv.to, '#ef4444', 'headRed');
+      } else {
+        const mover = st.board[cur.mv.from.r][cur.mv.from.c];
+        const attacks = mover ? findAttackTargets(cur.mv.next.board, cur.mv.to.r, cur.mv.to.c, mover) : [];
+        attacks.slice(0, 2).forEach(t => drawArrow(cur.mv.to, t, '#ef4444', 'headRed'));
+      }
     }
 
     function render() {
@@ -975,15 +1128,14 @@
           const sel = exploreMode ? exploreSelected : selected;
           if (sel && sel.r === r && sel.c === c) sq.classList.add('selected');
           if (!exploreMode && oppHighlight && (name === oppHighlight.from || name === oppHighlight.to)) sq.classList.add('opp-sq');
-          if (!exploreMode && showHint && cur && ((cur.mv.from.r === r && cur.mv.from.c === c) || (cur.mv.to.r === r && cur.mv.to.c === c))) {
+          if (!quizMode && !exploreMode && showHint && cur && ((cur.mv.from.r === r && cur.mv.from.c === c) || (cur.mv.to.r === r && cur.mv.to.c === c))) {
             sq.classList.add('hint-sq');
           }
 
           const p = boardToDraw[r][c];
           if (p) {
             const img = document.createElement('img');
-            img.src = PIECES[p];
-            img.alt = p;
+            img.src = PIECES[p]; img.alt = p;
             img.addEventListener('error', () => { img.remove(); sq.textContent = FALLBACK_GLYPHS[p] || p; }, { once: true });
             sq.appendChild(img);
           }
@@ -992,19 +1144,18 @@
         }
       }
 
+      renderArrows();
       document.getElementById('firstBtn').disabled = exploreMode || viewIndex === 0;
       document.getElementById('prevBtn').disabled = exploreMode || viewIndex === 0;
       document.getElementById('nextBtn').disabled = exploreMode || viewIndex >= plyIndex;
       document.getElementById('lastBtn').disabled = exploreMode || viewIndex >= plyIndex;
     }
 
-    function finishLine(ch, ln) {
-      store.progress[lineKey(ch, ln)] = expectedMoves.length;
+    function finishLine(op, ln) {
+      store.progress[lineKey(op, ln)] = expectedMoves.length;
       saveStore();
-      renderLinesBar();
-      renderHeaderStats();
-      locked = false;
-      pgnStripEl.classList.remove('blurred');
+      renderLinesBar(); renderHeaderStats();
+      locked = false; pgnStripEl.classList.remove('blurred'); arrowLegendEl.style.display = 'flex';
       titleEl.textContent = 'اكتمل التفريع';
       descEl.textContent = 'ممتاز، خلصت التفريع ده.';
       feedbackEl.className = 'feedback ok';
@@ -1014,41 +1165,31 @@
     }
 
     function runBlackReplyIfAny() {
-      const ch = currentChapter(), ln = currentLine();
-      if (plyIndex >= expectedMoves.length) {
-        finishLine(ch, ln);
-        return;
-      }
+      const op = currentOpening(), ln = currentLine();
+      if (plyIndex >= expectedMoves.length) { finishLine(op, ln); return; }
       const blackStep = expectedMoves[plyIndex];
       const stBefore = historyStates[plyIndex];
       if (stBefore.turn === 'b') {
         replyTimer = setTimeout(() => {
           oppHighlight = { from: coordToName(blackStep.mv.from.r, blackStep.mv.from.c), to: coordToName(blackStep.mv.to.r, blackStep.mv.to.c) };
           historyStates.push(blackStep.mv.next);
-          plyIndex++;
-          viewIndex = plyIndex;
+          plyIndex++; viewIndex = plyIndex;
           playSoundForMove(stBefore, blackStep.mv, blackStep.san);
-          store.progress[lineKey(ch, ln)] = Math.max(store.progress[lineKey(ch, ln)] || 0, plyIndex);
+          store.progress[lineKey(op, ln)] = Math.max(store.progress[lineKey(op, ln)] || 0, plyIndex);
           saveStore();
-          renderLinesBar();
-          renderHeaderStats();
-          if (plyIndex >= expectedMoves.length) {
-            finishLine(ch, ln);
-            return;
-          }
+          renderLinesBar(); renderHeaderStats();
+          if (plyIndex >= expectedMoves.length) { finishLine(op, ln); return; }
           feedbackEl.className = 'feedback hint';
           feedbackEl.textContent = `الخصم لعب ${blackStep.san} — دورك الآن.`;
           locked = false;
           const nextW = expectedMoves[plyIndex];
           const moveNum = Math.floor(plyIndex / 2) + 1;
           titleEl.textContent = `${moveNum}. ${nextW.san}`;
-          descEl.textContent = quizMode ? 'وضع Quiz: الملاحظات مخفية.' : nextW.note;
+          descEl.textContent = quizMode ? 'وضع Quiz: الأسهم والملاحظات مخفية.' : nextW.note;
           render();
         }, 550);
       } else {
-        locked = false;
-        syncUI();
-        render();
+        locked = false; syncUI(); render();
       }
     }
 
@@ -1057,30 +1198,21 @@
         const piece = exploreState.board[r][c];
         if (!exploreSelected) {
           if (!piece || isWhitePiece(piece) !== (exploreState.turn === 'w')) return;
-          exploreSelected = { r, c };
-          render();
-          return;
+          exploreSelected = { r, c }; render(); return;
         }
         if (exploreSelected.r === r && exploreSelected.c === c) { exploreSelected = null; render(); return; }
-        const legal = allLegalMoves(exploreState);
-        const found = legal.find(m => m.from.r === exploreSelected.r && m.from.c === exploreSelected.c && m.to.r === r && m.to.c === c);
+        const found = allLegalMoves(exploreState).find(m => m.from.r === exploreSelected.r && m.from.c === exploreSelected.c && m.to.r === r && m.to.c === c);
         if (found) {
-          const prev = exploreState;
-          exploreState = found.next;
-          exploreSelected = null;
+          const prev = exploreState; exploreState = found.next; exploreSelected = null;
           playSoundForMove(prev, found, '');
           feedbackEl.className = 'feedback hint';
           feedbackEl.textContent = 'نقلة استكشاف — اضغط "استكشاف" للعودة للتدريب.';
-        } else {
-          exploreSelected = null;
-          playErrorSound();
-        }
-        render();
-        return;
+        } else { exploreSelected = null; playErrorSound(); }
+        render(); return;
       }
 
       if (locked || viewIndex !== plyIndex) return;
-      const ch = currentChapter(), ln = currentLine();
+      const op = currentOpening(), ln = currentLine();
       const stBefore = historyStates[plyIndex];
       if (!stBefore || stBefore.turn !== 'w') return;
       const cur = expectedMoves[plyIndex];
@@ -1089,35 +1221,29 @@
       const piece = stBefore.board[r][c];
       if (!selected) {
         if (!piece || !isWhitePiece(piece)) return;
-        selected = { r, c };
-        render();
-        return;
+        selected = { r, c }; render(); return;
       }
       if (selected.r === r && selected.c === c) { selected = null; render(); return; }
 
       if (selected.r === cur.mv.from.r && selected.c === cur.mv.from.c && cur.mv.to.r === r && cur.mv.to.c === c) {
         historyStates.push(cur.mv.next);
-        plyIndex++;
-        viewIndex = plyIndex;
+        plyIndex++; viewIndex = plyIndex;
         selected = null; showHint = false; oppHighlight = null; locked = true;
         playSoundForMove(stBefore, cur.mv, cur.san);
-        store.progress[lineKey(ch, ln)] = Math.max(store.progress[lineKey(ch, ln)] || 0, plyIndex);
+        store.progress[lineKey(op, ln)] = Math.max(store.progress[lineKey(op, ln)] || 0, plyIndex);
         saveStore();
-        renderLinesBar();
-        renderHeaderStats();
+        renderLinesBar(); renderHeaderStats();
         feedbackEl.className = 'feedback ok';
         feedbackEl.textContent = `ممتاز (${cur.san})`;
         render();
         runBlackReplyIfAny();
       } else {
         selected = null;
-        const k = lineKey(ch, ln);
+        const k = lineKey(op, ln);
         store.drills[k] = store.drills[k] || { errors: 0, hints: 0 };
         store.drills[k].errors++;
         saveStore();
-        renderLinesBar();
-        renderHeaderStats();
-        syncUI();
+        renderLinesBar(); renderHeaderStats(); syncUI();
         playErrorSound();
         feedbackEl.className = 'feedback bad';
         feedbackEl.textContent = 'نقلة غير صحيحة، جرّب التلميح.';
@@ -1125,98 +1251,111 @@
       }
     }
 
+    // أزرار التنقل والتحكم
+    document.getElementById('backToHubBtn').addEventListener('click', () => {
+      clearTimeout(replyTimer);
+      inWorkspace = false;
+      workspaceEl.style.display = 'none';
+      openingsHubEl.style.display = 'flex';
+      renderOpeningsHub();
+    });
     document.getElementById('firstBtn').addEventListener('click', () => { viewIndex = 0; render(); syncUI(); });
     document.getElementById('prevBtn').addEventListener('click', () => { if (viewIndex > 0) { viewIndex--; render(); syncUI(); } });
     document.getElementById('nextBtn').addEventListener('click', () => { if (viewIndex < plyIndex) { viewIndex++; render(); syncUI(); } });
     document.getElementById('lastBtn').addEventListener('click', () => { viewIndex = plyIndex; render(); syncUI(); });
-
     exploreBtn.addEventListener('click', () => {
-      exploreMode = !exploreMode;
-      exploreSelected = null;
+      exploreMode = !exploreMode; exploreSelected = null;
       exploreState = exploreMode ? cloneState(historyStates[viewIndex]) : null;
-      syncUI();
-      render();
+      syncUI(); render();
     });
-
-    document.getElementById('flipBtn').addEventListener('click', () => {
-      flipped = !flipped;
-      initCoords();
-      render();
-    });
-
-    quizBtn.addEventListener('click', () => {
-      quizMode = !quizMode;
-      syncUI();
-      render();
-    });
-
+    document.getElementById('flipBtn').addEventListener('click', () => { flipped = !flipped; initCoords(); render(); });
+    quizBtn.addEventListener('click', () => { quizMode = !quizMode; showHint = false; syncUI(); render(); });
     soundBtn.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       localStorage.setItem(SOUND_KEY, soundEnabled ? '1' : '0');
       soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
       if (soundEnabled) playMoveSound();
     });
-
     document.getElementById('hintBtn').addEventListener('click', () => {
-      const ch = currentChapter(), ln = currentLine();
-      const cur = expectedMoves[plyIndex];
+      const op = currentOpening(), ln = currentLine(), cur = expectedMoves[plyIndex];
       if (!ln || !cur || exploreMode) return;
       showHint = true;
-      const k = lineKey(ch, ln);
+      const k = lineKey(op, ln);
       store.drills[k] = store.drills[k] || { errors: 0, hints: 0 };
       store.drills[k].hints++;
       saveStore();
-      renderLinesBar();
-      renderHeaderStats();
-      syncUI();
+      renderLinesBar(); renderHeaderStats(); syncUI();
       feedbackEl.className = 'feedback hint';
       feedbackEl.textContent = `${coordToName(cur.mv.from.r, cur.mv.from.c)} → ${coordToName(cur.mv.to.r, cur.mv.to.c)} (${cur.san})`;
       render();
     });
-
-    document.getElementById('resetBtn').addEventListener('click', () => startLine(chapterIndex, lineIndex));
-
+    document.getElementById('resetBtn').addEventListener('click', () => startOpeningLine(openingIndex, lineIndex));
     reviewBadgeEl.addEventListener('click', () => {
       const target = findNextReviewLine();
-      if (target) startLine(target.ci, target.li);
+      if (!target) return;
+      inWorkspace = true; openingsHubEl.style.display = 'none'; workspaceEl.style.display = 'flex';
+      startOpeningLine(target.oi, target.li);
     });
 
-    document.getElementById('ioBtn').addEventListener('click', () => {
-      document.getElementById('ioArea').value = '';
-      ioModal.classList.add('open');
-    });
+    // نافذة إضافة افتتاح / تصدير openings.json / استيراد JSON
+    const openModal = () => ioModal.classList.add('open');
+    document.getElementById('ioBtn').addEventListener('click', openModal);
+    document.getElementById('hubAddBtn').addEventListener('click', openModal);
     document.getElementById('closeModalBtn').addEventListener('click', () => ioModal.classList.remove('open'));
-    document.getElementById('addPgnBtn').addEventListener('click', () => {
+
+    document.getElementById('addOpeningBtn').addEventListener('click', () => {
+      const title = document.getElementById('openingTitle').value.trim();
       const pgn = document.getElementById('ioArea').value.trim();
-      if (!pgn) return;
-      const name = document.getElementById('customTitle').value.trim() || `تفريع ${store.customLines.length + 1}`;
-      const ln = { id: `custom-${Date.now()}`, name, plan: 'تفريع PGN مضاف يدوياً.', pgn, notes: {} };
-      store.customLines.push(ln);
-      CHAPTERS[CHAPTERS.length - 1].lines = store.customLines;
+      if (!title || !pgn) { alert('اكتب اسم الافتتاح والـ PGN'); return; }
+      const newOp = {
+        id: `op-${Date.now()}`,
+        icon: document.getElementById('openingIcon').value.trim() || '♟️',
+        title,
+        subtitle: document.getElementById('lineName').value.trim() || 'تفريع مضاف',
+        lines: [{
+          id: `ln-${Date.now()}`,
+          name: document.getElementById('lineName').value.trim() || 'التفريع الرئيسي',
+          plan: document.getElementById('linePlan').value.trim() || 'خطة مضافة من المستخدم.',
+          pgn,
+          notes: {}
+        }]
+      };
+      store.customOpenings.push(newOp);
       saveStore();
+      OPENINGS = [...DEFAULT_OPENINGS, ...store.customOpenings];
       ioModal.classList.remove('open');
-      startLine(CHAPTERS.length - 1, store.customLines.length - 1);
+      inWorkspace = true; openingsHubEl.style.display = 'none'; workspaceEl.style.display = 'flex';
+      startOpeningLine(OPENINGS.length - 1, 0);
     });
-    document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      document.getElementById('ioArea').value = JSON.stringify(store, null, 2);
+
+    document.getElementById('exportOpeningsFileBtn').addEventListener('click', () => {
+      const payload = JSON.stringify({ openings: OPENINGS }, null, 2);
+      document.getElementById('ioArea').value = payload;
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'openings.json'; a.click();
+      URL.revokeObjectURL(url);
     });
+
     document.getElementById('importJsonBtn').addEventListener('click', () => {
       try {
         const parsed = JSON.parse(document.getElementById('ioArea').value);
-        store = {
-          progress: parsed.progress || {},
-          drills: parsed.drills || {},
-          customLines: Array.isArray(parsed.customLines) ? parsed.customLines : []
-        };
-        CHAPTERS[CHAPTERS.length - 1].lines = store.customLines;
+        const list = Array.isArray(parsed) ? parsed : parsed.openings;
+        if (!Array.isArray(list)) throw new Error();
+        store.customOpenings = list.filter(item => !DEFAULT_OPENINGS.some(d => d.id === item.id));
         saveStore();
+        OPENINGS = [...DEFAULT_OPENINGS];
+        mergeOpeningsList(list);
         ioModal.classList.remove('open');
-        startLine(0, 0);
+        renderOpeningsHub(); renderHeaderStats();
       } catch { alert('JSON غير صالح'); }
     });
 
     initCoords();
-    startLine(0, 0);
+    renderOpeningsHub();
+    renderHeaderStats();
+    tryLoadExternalOpenings();
   </script>
 </body>
 </html>
