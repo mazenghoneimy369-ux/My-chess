@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>أكاديمية الافتتاح الإيطالي - Chessly Style</title>
+  <title>أكاديمية الافتتاح الإيطالي - Middle Game</title>
   <style>
     :root {
       --bg: #0f172a;
       --card: #1e293b;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --light-sq: #e2e8f0;
-      --dark-sq: #64748b;
+      --light-sq: #ebecd0;
+      --dark-sq: #779556;
       --accent: #22c55e;
       --warn: #f59e0b;
       --err: #ef4444;
-      --sel: #38bdf8;
+      --sel: #f6f669;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -24,24 +24,24 @@
       color: var(--text);
       display: flex;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       min-height: 100vh;
     }
     .app {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
-    h1 { font-size: 1.25rem; margin: 0; text-align: center; }
-    .chapters {
+    h1 { font-size: 1.2rem; margin: 0; text-align: center; }
+    .bar {
       display: flex;
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 4px;
     }
-    .chapter-btn {
+    .pill {
       flex: 0 0 auto;
       padding: 8px 12px;
       border-radius: 999px;
@@ -52,10 +52,56 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .chapter-btn.active {
-      background: var(--sel);
+    .pill.active {
+      background: #38bdf8;
       color: #0f172a;
-      border-color: var(--sel);
+      border-color: #38bdf8;
+    }
+    .line-pill {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .line-pill.active {
+      background: rgba(34,197,94,0.22);
+      color: #86efac;
+      border-color: var(--accent);
+    }
+    .progress { text-align: center; font-size: 0.85rem; color: var(--muted); }
+
+    .board-wrap {
+      display: grid;
+      grid-template-columns: 20px 1fr;
+      grid-template-rows: 1fr 20px;
+      gap: 4px;
+      align-items: stretch;
+    }
+    .ranks {
+      display: grid;
+      grid-template-rows: repeat(8, 1fr);
+      align-items: center;
+      justify-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      user-select: none;
+    }
+    .files {
+      grid-column: 2;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      align-items: center;
+      justify-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      user-select: none;
     }
     .board {
       width: 100%;
@@ -63,7 +109,7 @@
       display: grid;
       grid-template-columns: repeat(8, minmax(0, 1fr));
       grid-template-rows: repeat(8, minmax(0, 1fr));
-      border-radius: 12px;
+      border-radius: 10px;
       overflow: hidden;
       border: 3px solid #334155;
       user-select: none;
@@ -78,17 +124,25 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(18px, 6.2vw, 38px);
-      line-height: 1;
       cursor: pointer;
       position: relative;
       overflow: hidden;
-      transition: background 0.12s;
+      font-size: clamp(18px, 6vw, 36px);
+      color: #0f172a;
     }
-    .light { background: var(--light-sq); color: #0f172a; }
-    .dark { background: var(--dark-sq); color: #0f172a; }
+    .sq img {
+      width: 88%;
+      height: 88%;
+      object-fit: contain;
+      pointer-events: none;
+      display: block;
+    }
+    .light { background: var(--light-sq); }
+    .dark { background: var(--dark-sq); }
     .selected { background: var(--sel) !important; }
+    .opp-sq { box-shadow: inset 0 0 0 4px #38bdf8; }
     .hint-sq { box-shadow: inset 0 0 0 4px var(--warn); }
+
     .card {
       background: var(--card);
       border-radius: 12px;
@@ -97,20 +151,14 @@
     }
     .step-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
     .desc { color: var(--muted); font-size: 0.94rem; line-height: 1.5; }
-    .replies {
-      margin-top: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .reply-chip {
-      font-size: 0.8rem;
-      padding: 5px 9px;
+    .plan {
+      margin-top: 8px;
+      padding: 8px 10px;
       border-radius: 8px;
-      background: #0f172a;
-      border: 1px solid #475569;
+      background: rgba(15,23,42,0.7);
+      border-right: 3px solid #38bdf8;
+      font-size: 0.85rem;
       color: #e2e8f0;
-      cursor: pointer;
     }
     .feedback {
       margin-top: 10px;
@@ -134,8 +182,6 @@
     }
     .btn-hint { background: var(--warn); color: #0f172a; }
     .btn-reset { background: #334155; color: var(--text); }
-    .btn-next { background: var(--accent); color: #052e16; display: none; }
-    .progress { text-align: center; font-size: 0.85rem; color: var(--muted); }
     .tip-box {
       text-align: center;
       font-size: 0.85rem;
@@ -151,19 +197,24 @@
 <body>
   <div class="app">
     <h1>أكاديمية الافتتاح الإيطالي ♟️</h1>
-    <div class="chapters" id="chaptersBar"></div>
+    <div class="bar" id="chaptersBar"></div>
+    <div class="bar" id="linesBar"></div>
     <div class="progress" id="progress"></div>
-    <div class="board" id="board"></div>
+
+    <div class="board-wrap">
+      <div class="ranks" id="ranks"></div>
+      <div class="board" id="board"></div>
+      <div class="files" id="files"></div>
+    </div>
 
     <div class="card">
       <div class="step-title" id="stepTitle"></div>
       <div class="desc" id="stepDesc"></div>
-      <div class="replies" id="repliesBar"></div>
+      <div class="plan" id="planBox"></div>
       <div class="feedback" id="feedback"></div>
       <div class="actions">
         <button class="btn-hint" id="hintBtn">تلميح</button>
-        <button class="btn-reset" id="resetBtn">إعادة</button>
-        <button class="btn-next" id="nextBtn">الخطوة التالية</button>
+        <button class="btn-reset" id="resetBtn">إعادة التفريع</button>
       </div>
     </div>
 
@@ -173,201 +224,216 @@
   </div>
 
   <script>
+    const PIECE_BASE = 'https://images.chesscomfiles.com/chess-themes/pieces/neo/150/';
     const PIECES = {
+      K: `${PIECE_BASE}wk.png`, Q: `${PIECE_BASE}wq.png`, R: `${PIECE_BASE}wr.png`,
+      B: `${PIECE_BASE}wb.png`, N: `${PIECE_BASE}wn.png`, P: `${PIECE_BASE}wp.png`,
+      k: `${PIECE_BASE}bk.png`, q: `${PIECE_BASE}bq.png`, r: `${PIECE_BASE}br.png`,
+      b: `${PIECE_BASE}bb.png`, n: `${PIECE_BASE}bn.png`, p: `${PIECE_BASE}bp.png`
+    };
+    const FALLBACK_GLYPHS = {
       K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙',
       k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟'
     };
 
     const CHAPTERS = [
       {
-        id: 'giuoco-piano-main',
+        id: 'giuoco-piano',
         title: '1. Giuoco Piano',
-        summary: 'الخط الرئيسي الكلاسيكي حتى التبييت وكسر المركز.',
-        steps: [
+        lines: [
           {
-            title: '1. e4', desc: 'السيطرة على المركز من e2 إلى e4.',
-            fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR', from: 'e2', to: 'e4',
-            hint: 'حرّك e2 إلى e4.', okMsg: 'بداية ممتازة.',
-            replies: [{ label: '1...e5', note: 'الرد الرئيسي لفتح الإيطالي.' }, { label: '1...c5', note: 'الدفاع الصقلي.' }]
+            id: 'main-d6',
+            name: 'الرئيسي (5...d6)',
+            plan: 'تأمين الملك، كسر المركز بـ d4، ثم ربط الرخ على e1.',
+            startFen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR',
+            moves: [
+              { from: 'e2', to: 'e4', title: '1. e4', desc: 'السيطرة على المركز.', hint: 'e2 → e4', okMsg: 'ممتاز.', reply: { from: 'e7', to: 'e5', label: '1...e5' } },
+              { from: 'g1', to: 'f3', title: '2. Nf3', desc: 'مهاجمة e5.', hint: 'g1 → f3', okMsg: 'انتشار سليم.', reply: { from: 'b8', to: 'c6', label: '2...Nc6' } },
+              { from: 'f1', to: 'c4', title: '3. Bc4', desc: 'الضغط على f7.', hint: 'f1 → c4', okMsg: 'الوضعية الإيطالية.', reply: { from: 'f8', to: 'c5', label: '3...Bc5' } },
+              { from: 'e1', to: 'g1', title: '4. O-O', desc: 'تأمين الملك.', hint: 'e1 → g1', okMsg: 'تم التبييت.', castle: 'O-O', reply: { from: 'g8', to: 'f6', label: '4...Nf6' } },
+              { from: 'c2', to: 'c3', title: '5. c3', desc: 'دعم دفعة d4.', hint: 'c2 → c3', okMsg: 'تحضير للوسط.', reply: { from: 'd7', to: 'd6', label: '5...d6' } },
+              { from: 'd2', to: 'd4', title: '6. d4', desc: 'كسر المركز.', hint: 'd2 → d4', okMsg: 'هجوم مباشر.', reply: { from: 'e5', to: 'd4', label: '6...exd4' } },
+              { from: 'c3', to: 'd4', title: '7. cxd4', desc: 'استعادة البيدق.', hint: 'c3 → d4', okMsg: 'توازن قوي.', reply: { from: 'c5', to: 'b6', label: '7...Bb6' } },
+              { from: 'b1', to: 'c3', title: '8. Nc3', desc: 'إكمال انتشار الأحصنة.', hint: 'b1 → c3', okMsg: 'تغطية ممتازة.', reply: { from: 'e8', to: 'g8', label: '8...O-O', castle: 'O-O-black' } },
+              { from: 'f1', to: 'e1', title: '9. Re1', desc: 'ربط الرخ في الوسط.', hint: 'f1 → e1', okMsg: 'جاهز للـ Middle Game!', reply: { from: 'c8', to: 'g4', label: '9...Bg4' } },
+              { from: 'c1', to: 'e3', title: '10. Be3', desc: 'تثبيت d4 وتجهيز القطع.', hint: 'c1 → e3', okMsg: 'بنية Middle Game مثالية!', reply: null }
+            ]
           },
           {
-            title: '2. Nf3', desc: 'تطوير الحصان من g1 إلى f3 لمهاجمة e5.',
-            fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR', from: 'g1', to: 'f3',
-            hint: 'حرّك g1 إلى f3.', okMsg: 'ضغط مباشر على e5.',
-            replies: [{ label: '2...Nc6', note: 'الخط الكلاسيكي.' }, { label: '2...Nf6', note: 'دفاع الحصانين.' }]
+            id: 'fast-castle',
+            name: 'لو لعب 5...O-O',
+            plan: 'فتح المركز بـ d4 واستغلال أمان الملك.',
+            startFen: 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1',
+            moves: [
+              { from: 'c2', to: 'c3', title: '1. c3', desc: 'تحضير لدفعة d4.', hint: 'c2 → c3', okMsg: 'ممتاز.', reply: { from: 'd7', to: 'd6', label: '1...d6' } },
+              { from: 'd2', to: 'd4', title: '2. d4', desc: 'فتح المركز.', hint: 'd2 → d4', okMsg: 'كسر قوي.', reply: { from: 'c5', to: 'b6', label: '2...Bb6' } },
+              { from: 'f1', to: 'e1', title: '3. Re1', desc: 'ضغط على العمود المركزي.', hint: 'f1 → e1', okMsg: 'ضغط مستمر!', reply: null }
+            ]
           },
           {
-            title: '3. Bc4', desc: 'الفيل الإيطالي من f1 إلى c4 للضغط على f7.',
-            fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R', from: 'f1', to: 'c4',
-            hint: 'حرّك f1 إلى c4.', okMsg: 'الوضعية الإيطالية.',
-            replies: [{ label: '3...Bc5', note: 'Giuoco Piano.' }, { label: '3...Be7', note: 'دفاع مجري.' }]
-          },
-          {
-            title: '4. O-O', desc: 'تأمين الملك من e1 إلى g1 (مع تحريك الرخ تلقائياً).',
-            fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R', from: 'e1', to: 'g1', castle: 'O-O',
-            hint: 'حرّك e1 إلى g1.', okMsg: 'الملك والرخ في أمان.',
-            replies: [{ label: '4...Nf6', note: 'انتشار طبيعي.' }]
-          },
-          {
-            title: '5. c3', desc: 'دعم المركز من c2 إلى c3.',
-            fen: 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1', from: 'c2', to: 'c3',
-            hint: 'حرّك c2 إلى c3.', okMsg: 'تحضير لدفعة d4.',
-            replies: [{ label: '5...d6', note: 'تحضير لـ Be6.' }, { label: '5...O-O', note: 'تبييت الأسود.' }]
-          },
-          {
-            title: '6. d4', desc: 'كسر المركز من d2 إلى d4.',
-            fen: 'r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQ1RK1', from: 'd2', to: 'd4',
-            hint: 'حرّك d2 إلى d4.', okMsg: 'هجوم في القلب.',
-            replies: [{ label: '6...exd4', note: 'الأكل الأكثر شيوعاً.' }]
-          },
-          {
-            title: '7. cxd4', desc: 'استعادة البيدق من c3 إلى d4.',
-            fen: 'r1bqk2r/ppp2ppp/2np1n2/2b5/2BpP3/2P2N2/PP3PPP/RNBQ1RK1', from: 'c3', to: 'd4',
-            hint: 'حرّك c3 إلى d4.', okMsg: 'توازن ممتاز.',
-            replies: [{ label: '7...Bb6', note: 'تراجع الفيل.' }]
-          },
-          {
-            title: '8. Nc3', desc: 'إخراج الحصان من b1 إلى c3.',
-            fen: 'r1bqk2r/ppp2ppp/1bnp1n2/8/2BP4/2P2N2/PP3PPP/RNBQ1RK1', from: 'b1', to: 'c3',
-            hint: 'حرّك b1 إلى c3.', okMsg: 'انتشار كامل.',
-            replies: [{ label: '8...O-O', note: 'تبييت الأسود.' }]
-          },
-          {
-            title: '9. Re1', desc: 'ربط الوسط بالرخ من f1 إلى e1.',
-            fen: 'r1bq1rk1/ppp2ppp/1bnp1n2/8/2BP4/2N2N2/PP3PPP/R1BQ1RK1', from: 'f1', to: 'e1',
-            hint: 'حرّك f1 إلى e1.', okMsg: 'خلصت الشابتر الأول!',
-            replies: [{ label: '9...Bg4', note: 'تضييق على f3.' }]
+            id: 'hungarian-be7',
+            name: 'لو لعب 3...Be7',
+            plan: 'أفضلية مساحة عبر d3 وRe1 وNbd2.',
+            startFen: 'r1bqk1nr/ppppbppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R',
+            moves: [
+              { from: 'd2', to: 'd3', title: '1. d3', desc: 'دعم e4 بهدوء.', hint: 'd2 → d3', okMsg: 'بداية صلبة.', reply: { from: 'g8', to: 'f6', label: '1...Nf6' } },
+              { from: 'e1', to: 'g1', title: '2. O-O', desc: 'تبييت قصير.', hint: 'e1 → g1', okMsg: 'أمان للملك.', castle: 'O-O', reply: { from: 'e8', to: 'g8', label: '2...O-O', castle: 'O-O-black' } },
+              { from: 'b1', to: 'd2', title: '3. Nbd2', desc: 'إعادة تموضع الحصان.', hint: 'b1 → d2', okMsg: 'خطة Middle Game جاهزة!', reply: null }
+            ]
           }
         ]
       },
       {
-        id: 'giuoco-pianissimo',
+        id: 'pianissimo',
         title: '2. Pianissimo',
-        summary: 'تفريع هادئ ومرن يعتمد على d3 ثم Nbd2.',
-        steps: [
+        lines: [
           {
-            title: '1. d3', desc: 'ادعم e4 بهدوء من d2 إلى d3.',
-            fen: 'r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1', from: 'd2', to: 'd3',
-            hint: 'حرّك d2 إلى d3.', okMsg: 'بداية هادئة.',
-            replies: [{ label: '1...h6', note: 'منع Bg5.' }]
+            id: 'd3-nbd2',
+            name: 'الرئيسي (d3 + Nbd2)',
+            plan: 'مرونة عالية قبل كسر الوسط أو الهجوم على الجناح.',
+            startFen: 'r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1',
+            moves: [
+              { from: 'd2', to: 'd3', title: '1. d3', desc: 'حماية e4 بدون توتر.', hint: 'd2 → d3', okMsg: 'ممتاز.', reply: { from: 'h7', to: 'h6', label: '1...h6' } },
+              { from: 'b1', to: 'd2', title: '2. Nbd2', desc: 'تطوير الحصان الثاني.', hint: 'b1 → d2', okMsg: 'مرونة ممتازة.', reply: { from: 'c5', to: 'a7', label: '2...Ba7' } },
+              { from: 'c2', to: 'c3', title: '3. c3', desc: 'دعم البنية الوسطى.', hint: 'c2 → c3', okMsg: 'جاهز للـ Middle Game.', reply: null }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'two-knights',
+        title: '3. Two Knights',
+        lines: [
+          {
+            id: 'fried-liver',
+            name: 'Fried Liver Attack',
+            plan: 'ضغط فوري على f7 وفتح معركة تكتيكية في الوسط.',
+            startFen: 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R',
+            moves: [
+              { from: 'f3', to: 'g5', title: '1. Ng5', desc: 'مهاجمة f7.', hint: 'f3 → g5', okMsg: 'ضغط مباشر.', reply: { from: 'd7', to: 'd5', label: '1...d5' } },
+              { from: 'g5', to: 'f7', title: '2. Nxf7', desc: 'تضحية تكتيكية على f7.', hint: 'g5 → f7', okMsg: 'هجوم كاسح على الملك!', reply: null }
+            ]
           },
           {
-            title: '2. Nbd2', desc: 'تطوير الحصان الثاني من b1 إلى d2.',
-            fen: 'r1bqk2r/ppp2ppp/2np1n2/2b1p2p/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1', from: 'b1', to: 'd2',
-            hint: 'حرّك b1 إلى d2.', okMsg: 'بنية صلبة.',
-            replies: [{ label: '2...Ba7', note: 'إبعاد الفيل.' }]
-          },
-          {
-            title: '3. c3', desc: 'تأمين الوسط من c2 إلى c3.',
-            fen: 'r1bqk2r/bpp2ppp/2np1n2/4p2p/2B1P3/3P1N2/PPP2PPP/R1BQ1RK1', from: 'c2', to: 'c3',
-            hint: 'حرّك c2 إلى c3.', okMsg: 'أنهيت Pianissimo.',
-            replies: [{ label: '3...Qe7', note: 'تجهيز للانتشار.' }]
+            id: 'four-knights',
+            name: 'لو لعب 3...Nf6 (Nc3)',
+            plan: 'تطوير متوازن مع مراقبة الوسط.',
+            startFen: 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R',
+            moves: [
+              { from: 'b1', to: 'c3', title: '1. Nc3', desc: 'تطوير آمن.', hint: 'b1 → c3', okMsg: 'انتقال سليم.', reply: null }
+            ]
           }
         ]
       },
       {
         id: 'evans-gambit',
-        title: '3. Evans Gambit',
-        summary: 'تضحية بيدق b4 لكسب tempo وهجوم سريع.',
-        steps: [
+        title: '4. Evans Gambit',
+        lines: [
           {
-            title: '1. b4', desc: 'ضحّي ببيدق b2 إلى b4.',
-            fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R', from: 'b2', to: 'b4',
-            hint: 'حرّك b2 إلى b4.', okMsg: 'تضحية جريئة!',
-            replies: [{ label: '1...Bxb4', note: 'قبول التضحية.' }, { label: '1...Bb6', note: 'رفض التضحية.' }]
-          },
-          {
-            title: '2. c3', desc: 'بناء المركز من c2 إلى c3.',
-            fen: 'r1bqk1nr/pppp1ppp/2n5/4p3/1bB1P3/5N2/P1PP1PPP/RNBQK2R', from: 'c2', to: 'c3',
-            hint: 'حرّك c2 إلى c3.', okMsg: 'كسبت tempo.',
-            replies: [{ label: '2...Ba5', note: 'الرد الرئيسي.' }]
-          },
-          {
-            title: '3. d4', desc: 'السيطرة على المركز من d2 إلى d4.',
-            fen: 'r1bqk1nr/pppp1ppp/2n5/b3p3/2B1P3/2P2N2/P2P1PPP/RNBQK2R', from: 'd2', to: 'd4',
-            hint: 'حرّك d2 إلى d4.', okMsg: 'هجوم كاسح.',
-            replies: [{ label: '3...exd4', note: 'فتح الوسط.' }]
-          }
-        ]
-      }
-            ,
-      {
-        id: 'two-knights-fried-liver',
-        title: '4. Fried Liver',
-        summary: 'هجوم تكتيكي ضد 2...Nf6 بعد 3...Bc5.',
-        steps: [
-          {
-            title: '1. Ng5', desc: 'هاجم f7 بالحصان من f3 إلى g5.',
-            fen: 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R', from: 'f3', to: 'g5',
-            hint: 'حرّك f3 إلى g5.', okMsg: 'ضغط مباشر على f7.',
-            replies: [{ label: '1...O-O', note: 'تبييت لتأمين f7.' }, { label: '1...d5', note: 'محاولة كسر الوسط.' }]
-          },
-          {
-            title: '2. Nxf7', desc: 'التقط f7 بالحصان من g5 إلى f7 (شوكة على الوزير والرخ).',
-            fen: 'r1bq1rk1/pppp1ppp/2n2n2/2b1p1N1/2B1P3/8/PPPP1PPP/RNBQK2R', from: 'g5', to: 'f7',
-            hint: 'حرّك g5 إلى f7.', okMsg: 'شوكة تكتيكية قوية!',
-            replies: [{ label: '2...Rxf7', note: 'أكل الرخ للّحصان.' }]
+            id: 'accepted',
+            name: 'لو قبل التضحية (3...Bxb4)',
+            plan: 'سرعة انتشار وهجوم على جناح الملك.',
+            startFen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R',
+            moves: [
+              { from: 'b2', to: 'b4', title: '1. b4', desc: 'تضحية b4.', hint: 'b2 → b4', okMsg: 'جريء!', reply: { from: 'c5', to: 'b4', label: '1...Bxb4' } },
+              { from: 'c2', to: 'c3', title: '2. c3', desc: 'كسب tempo.', hint: 'c2 → c3', okMsg: 'ممتاز.', reply: { from: 'b4', to: 'a5', label: '2...Ba5' } },
+              { from: 'd2', to: 'd4', title: '3. d4', desc: 'فتح المركز للهجوم.', hint: 'd2 → d4', okMsg: 'هجوم كاسح!', reply: null }
+            ]
           }
         ]
       },
       {
-        id: 'legals-mate',
-        title: '5. Legal’s Mate Setup',
-        summary: 'تكتيك الضغط على e5 بعد 3...Bg4.',
-        steps: [
+        id: 'traps-chapter',
+        title: '5. فخاخ الإيطالي',
+        lines: [
           {
-            title: '1. Nxe5', desc: 'التقط e5 بالحصان من f3 إلى e5.',
-            fen: 'r2qkbnr/pppp1ppp/2n5/4p3/2B1P1b1/5N2/PPPP1PPP/RNBQK2R', from: 'f3', to: 'e5',
-            hint: 'حرّك f3 إلى e5.', okMsg: 'خطوة ذكية.',
-            replies: [{ label: '1...Bxd1', note: 'الطعم الكلاسيكي.' }, { label: '1...Nxe5', note: 'تبادل عادي.' }]
+            id: 'legals-mate-setup',
+            name: 'فخ Legal’s Mate (بعد 3...Bg4)',
+            plan: 'التضحية بالوزير ثم كش على f7 وإكمال الفخ بالحصان.',
+            startFen: 'r2qkbnr/pppp1ppp/2n5/4p3/2B1P1b1/5N2/PPPP1PPP/RNBQK2R',
+            moves: [
+              { from: 'f3', to: 'e5', title: '1. Nxe5', desc: 'التقط بيدق e5 بالحصان.', hint: 'f3 → e5', okMsg: 'طعم تكتيكي ممتاز.', reply: { from: 'g4', to: 'd1', label: '1...Bxd1' } },
+              { from: 'c4', to: 'f7', title: '2. Bxf7+', desc: 'كش بالفيل على f7.', hint: 'c4 → f7', okMsg: 'الملك مجبر على التحرك.', reply: { from: 'e8', to: 'e7', label: '2...Ke7' } },
+              { from: 'e5', to: 'd5', title: '3. Nd5#', desc: 'إكمال الفخ بالحصان.', hint: 'e5 → d5', okMsg: 'فخ Legal اكتمل!', reply: null }
+            ]
           },
           {
-            title: '2. Qxg4', desc: 'لو الأسود أكل الوزير، التقط الفيل من d1 إلى g4 (أو كمل حسب الفخ).',
-            fen: 'r2qkbnr/pppp1ppp/8/4n3/2B1P1b1/8/PPPP1PPP/RNBQK2R', from: 'd1', to: 'g4',
-            hint: 'حرّك الوزير من d1 إلى g4.', okMsg: 'رد مباشر على 1...Bg4.',
-            replies: [{ label: '2...Nxg4', note: 'رد الأسود.' }]
+            id: 'scholar-punish',
+            name: 'رد على Scholar’s Mate (Qh5)',
+            plan: 'طرد الوزير وكسب tempo للانتشار والتبييت.',
+            startFen: 'r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/5N2/PPPP1PPP/RNB1K2R',
+            moves: [
+              { from: 'g8', to: 'f6', title: '1...Nf6', desc: 'حرّك الحصان لمهاجمة الوزير.', hint: 'g8 → f6', okMsg: 'كسبت tempo ممتاز.', reply: null }
+            ]
           }
         ]
       },
       {
-        id: 'black-responses',
-        title: '6. ردود الأسود',
-        summary: 'Four Knights وHungarian Defense.',
-        steps: [
+        id: 'middlegame-attacks',
+        title: '6. الهجوم في Middle Game',
+        lines: [
           {
-            title: '1. Nc3 (Four Knights)', desc: 'بعد 3...Nf6، طوّر الحصان من b1 إلى c3.',
-            fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R', from: 'b1', to: 'c3',
-            hint: 'حرّك b1 إلى c3.', okMsg: 'انتقال آمن.',
-            replies: [{ label: '1...Nxe4', note: 'تكتيك مشهور.' }, { label: '1...Bc5', note: 'عودة للإيطالي.' }]
+            id: 'kingside-push',
+            name: 'الضغط على جناح الملك (h3 + g4)',
+            plan: 'تجهيز هجوم على الملك بعد تثبيت المركز وتجميع القطع.',
+            startFen: 'r1bq1rk1/ppp2ppp/1bnp1n2/8/2BPP3/2N1BN2/PP3PPP/R2Q1RK1',
+            moves: [
+              { from: 'd1', to: 'd2', title: '1. Qd2', desc: 'ربط الوزير وتجهيز الهجوم.', hint: 'd1 → d2', okMsg: 'تجهيز ممتاز.', reply: { from: 'c8', to: 'g4', label: '1...Bg4' } },
+              { from: 'h2', to: 'h3', title: '2. h3', desc: 'إجبار الفيل على حسم موقفه.', hint: 'h2 → h3', okMsg: 'كسبت وقت.', reply: { from: 'g4', to: 'h5', label: '2...Bh5' } },
+              { from: 'g2', to: 'g4', title: '3. g4', desc: 'بدء الضغط على جناح الملك.', hint: 'g2 → g4', okMsg: 'هجوم مباشر!', reply: null }
+            ]
           },
           {
-            title: '2. d3 (Hungarian)', desc: 'أمام 3...Be7، ادعم المركز من d2 إلى d3.',
-            fen: 'r1bqk1nr/ppppbppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R', from: 'd2', to: 'd3',
-            hint: 'حرّك d2 إلى d3.', okMsg: 'أفضلية مساحة.',
-            replies: [{ label: '2...Nf6', note: 'انتشار طبيعي.' }]
+            id: 'central-break',
+            name: 'ضغط العمود المفتوح (Rac1)',
+            plan: 'تثبيت الرخ في عمود نصف مفتوح ثم دفع الوسط.',
+            startFen: 'r1bq1rk1/ppp2ppp/1bnp1n2/8/2BPP3/2N1BN2/PP3PPP/R2QR1K1',
+            moves: [
+              { from: 'a1', to: 'c1', title: '1. Rac1', desc: 'وضع الرخ في عمود نصف مفتوح.', hint: 'a1 → c1', okMsg: 'تموضع قوي.', reply: { from: 'd8', to: 'e7', label: '1...Qe7' } },
+              { from: 'd4', to: 'd5', title: '2. d5', desc: 'دفع المركز لكسب مساحة.', hint: 'd4 → d5', okMsg: 'ضغط مستمر!', reply: null }
+            ]
           }
         ]
       }
     ];
-    const STORAGE_KEY = 'my_chess_chessly_pack_v2';
-    const files = ['a','b','c','d','e','f','g','h'];
+
+    const STORAGE_KEY = 'my_chess_lines_mg_v2';
+    const filesArr = ['a','b','c','d','e','f','g','h'];
     const chaptersBarEl = document.getElementById('chaptersBar');
-    const repliesBarEl = document.getElementById('repliesBar');
-    const boardEl = document.getElementById('board');
+    const linesBarEl = document.getElementById('linesBar');
     const progressEl = document.getElementById('progress');
+    const boardEl = document.getElementById('board');
     const titleEl = document.getElementById('stepTitle');
     const descEl = document.getElementById('stepDesc');
+    const planBoxEl = document.getElementById('planBox');
     const feedbackEl = document.getElementById('feedback');
-    const nextBtn = document.getElementById('nextBtn');
 
-    let chapterIndex = 0, stepIndex = 0, boardState = [], selected = null, showHint = false, solved = false;
+    let chapterIndex = 0, lineIndex = 0, moveIndex = 0, boardState = [];
+    let selected = null, oppHighlight = null, showHint = false, locked = false, replyTimer = null;
 
-    function getSavedProgress() {
+    function initCoords() {
+      const ranksEl = document.getElementById('ranks');
+      const filesEl = document.getElementById('files');
+      ranksEl.innerHTML = '';
+      filesEl.innerHTML = '';
+      for (let r = 8; r >= 1; r--) {
+        const d = document.createElement('div');
+        d.textContent = r;
+        ranksEl.appendChild(d);
+      }
+      filesArr.forEach(f => {
+        const d = document.createElement('div');
+        d.textContent = f;
+        filesEl.appendChild(d);
+      });
+    }
+
+    function getSaved() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
     }
-    function saveProgress(chapterId, idx) {
-      const data = getSavedProgress();
-      data[chapterId] = Math.max(data[chapterId] || 0, idx);
+    function saveProgress(key, count) {
+      const data = getSaved();
+      data[key] = Math.max(data[key] || 0, count);
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
     }
     function parseFen(fen) {
@@ -380,61 +446,64 @@
         return res;
       });
     }
-    function coordToName(r, c) { return files[c] + (8 - r); }
-    function currentSteps() { return CHAPTERS[chapterIndex].steps; }
+    function coordToName(r, c) { return filesArr[c] + (8 - r); }
+    function nameToCoord(name) { return { c: filesArr.indexOf(name[0]), r: 8 - Number(name[1]) }; }
+    function currentLine() { return CHAPTERS[chapterIndex].lines[lineIndex]; }
 
     function renderChaptersBar() {
-      const saved = getSavedProgress();
       chaptersBarEl.innerHTML = '';
       CHAPTERS.forEach((ch, idx) => {
         const btn = document.createElement('button');
-        btn.className = `chapter-btn ${idx === chapterIndex ? 'active' : ''}`;
-        const done = saved[ch.id] || 0;
-        btn.textContent = `${ch.title} (${done}/${ch.steps.length})`;
-        btn.addEventListener('click', () => loadChapter(idx, Math.min(done, ch.steps.length - 1)));
+        btn.className = `pill ${idx === chapterIndex ? 'active' : ''}`;
+        btn.textContent = ch.title;
+        btn.addEventListener('click', () => startChapter(idx, 0));
         chaptersBarEl.appendChild(btn);
       });
     }
 
-    function renderReplies(step) {
-      repliesBarEl.innerHTML = '';
-      (step.replies || []).forEach(r => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'reply-chip';
-        chip.textContent = r.label;
-        chip.addEventListener('click', () => {
-          feedbackEl.className = 'feedback hint';
-          feedbackEl.textContent = `${r.label}: ${r.note}`;
-        });
-        repliesBarEl.appendChild(chip);
+    function renderLinesBar() {
+      const saved = getSaved();
+      const ch = CHAPTERS[chapterIndex];
+      linesBarEl.innerHTML = '';
+      ch.lines.forEach((ln, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `line-pill ${idx === lineIndex ? 'active' : ''}`;
+        const done = saved[`${ch.id}:${ln.id}`] || 0;
+        btn.textContent = `${ln.name} (${done}/${ln.moves.length})`;
+        btn.addEventListener('click', () => startChapter(chapterIndex, idx));
+        linesBarEl.appendChild(btn);
       });
     }
 
-    function loadChapter(cIdx, sIdx = 0) {
+    function startChapter(cIdx, lIdx = 0) {
+      clearTimeout(replyTimer);
       chapterIndex = cIdx;
+      lineIndex = lIdx;
+      moveIndex = 0;
+      selected = null; oppHighlight = null; showHint = false; locked = false;
+      const ln = currentLine();
+      boardState = parseFen(ln.startFen);
       renderChaptersBar();
-      loadStep(sIdx);
-    }
-
-    function loadStep(i) {
-      const steps = currentSteps();
-      stepIndex = i;
-      const step = steps[i];
-      boardState = parseFen(step.fen);
-      selected = null; showHint = false; solved = false;
-      progressEl.textContent = `${CHAPTERS[chapterIndex].title} — الخطوة ${i + 1} من ${steps.length}`;
-      titleEl.textContent = step.title;
-      descEl.textContent = `${step.desc} (${CHAPTERS[chapterIndex].summary})`;
-      renderReplies(step);
-      feedbackEl.className = 'feedback';
-      feedbackEl.textContent = '';
-      nextBtn.style.display = 'none';
+      renderLinesBar();
+      syncUI();
       render();
     }
 
+    function syncUI() {
+      const ch = CHAPTERS[chapterIndex];
+      const ln = currentLine();
+      const mv = ln.moves[Math.min(moveIndex, ln.moves.length - 1)];
+      progressEl.textContent = `${ch.title} • ${ln.name} — النقلة ${Math.min(moveIndex + 1, ln.moves.length)} من ${ln.moves.length}`;
+      titleEl.textContent = mv.title;
+      descEl.textContent = mv.desc;
+      planBoxEl.textContent = ln.plan;
+      feedbackEl.className = 'feedback';
+      feedbackEl.textContent = '';
+    }
+
     function render() {
-      const step = currentSteps()[stepIndex];
+      const ln = currentLine();
+      const mv = ln.moves[Math.min(moveIndex, ln.moves.length - 1)];
       boardEl.innerHTML = '';
       for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
@@ -442,18 +511,49 @@
           const name = coordToName(r, c);
           sq.className = `sq ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
           if (selected && selected.r === r && selected.c === c) sq.classList.add('selected');
-          if (showHint && (name === step.from || name === step.to)) sq.classList.add('hint-sq');
+          if (oppHighlight && (name === oppHighlight.from || name === oppHighlight.to)) sq.classList.add('opp-sq');
+          if (showHint && mv && (name === mv.from || name === mv.to)) sq.classList.add('hint-sq');
+
           const p = boardState[r][c];
-          if (p) sq.textContent = PIECES[p];
+          if (p) {
+            const img = document.createElement('img');
+            img.src = PIECES[p];
+            img.alt = p;
+            img.addEventListener('error', () => {
+              img.remove();
+              sq.textContent = FALLBACK_GLYPHS[p] || p;
+            }, { once: true });
+            sq.appendChild(img);
+          }
           sq.addEventListener('click', () => handleTap(r, c));
           boardEl.appendChild(sq);
         }
       }
     }
 
+    function applyMove(fromName, toName, castle) {
+      const f = nameToCoord(fromName);
+      const t = nameToCoord(toName);
+      const piece = boardState[f.r][f.c];
+      if (!piece) return;
+      boardState[t.r][t.c] = piece;
+      boardState[f.r][f.c] = '';
+      if (castle === 'O-O') {
+        boardState[7][5] = boardState[7][7];
+        boardState[7][7] = '';
+      } else if (castle === 'O-O-black') {
+        boardState[0][5] = boardState[0][7];
+        boardState[0][7] = '';
+      }
+    }
+
     function handleTap(r, c) {
-      if (solved) return;
-      const step = currentSteps()[stepIndex];
+      if (locked) return;
+      const ch = CHAPTERS[chapterIndex];
+      const ln = currentLine();
+      if (moveIndex >= ln.moves.length) return;
+
+      const mv = ln.moves[moveIndex];
       const name = coordToName(r, c);
       const piece = boardState[r][c];
 
@@ -465,43 +565,58 @@
       }
       if (selected.r === r && selected.c === c) { selected = null; render(); return; }
 
-      if (selected.name === step.from && name === step.to) {
-        boardState[r][c] = selected.piece;
-        boardState[selected.r][selected.c] = '';
-        if (step.castle === 'O-O') {
-          boardState[7][5] = boardState[7][7];
-          boardState[7][7] = '';
-        }
-        selected = null; showHint = false; solved = true;
+      if (selected.name === mv.from && name === mv.to) {
+        applyMove(mv.from, mv.to, mv.castle);
+        selected = null; showHint = false; oppHighlight = null; locked = true;
+
+        saveProgress(`${ch.id}:${ln.id}`, moveIndex + 1);
+        renderLinesBar();
+
         feedbackEl.className = 'feedback ok';
-        feedbackEl.textContent = step.okMsg;
-        const steps = currentSteps();
-        saveProgress(CHAPTERS[chapterIndex].id, Math.min(stepIndex + 1, steps.length));
-        renderChaptersBar();
-        if (stepIndex < steps.length - 1) nextBtn.style.display = 'block';
-        else feedbackEl.textContent += ' 🎉';
+        feedbackEl.textContent = mv.okMsg;
         render();
+
+        replyTimer = setTimeout(() => {
+          if (mv.reply) {
+            applyMove(mv.reply.from, mv.reply.to, mv.reply.castle);
+            oppHighlight = mv.reply;
+            feedbackEl.className = 'feedback hint';
+            feedbackEl.textContent = `الخصم لعب ${mv.reply.label} — دورك الآن.`;
+          }
+          moveIndex++;
+          locked = false;
+          if (moveIndex < ln.moves.length) {
+            const nextMv = ln.moves[moveIndex];
+            progressEl.textContent = `${ch.title} • ${ln.name} — النقلة ${moveIndex + 1} من ${ln.moves.length}`;
+            titleEl.textContent = nextMv.title;
+            descEl.textContent = nextMv.desc;
+          } else {
+            feedbackEl.className = 'feedback ok';
+            feedbackEl.textContent = '🎉 خلصت التفريع ده لحد الـ Middle Game!';
+          }
+          render();
+        }, 550);
       } else {
         selected = null;
         feedbackEl.className = 'feedback bad';
-        feedbackEl.textContent = 'نقلة غير صحيحة، جرّب التلميح أو شوف الردود.';
+        feedbackEl.textContent = 'نقلة غير صحيحة، جرّب التلميح.';
         render();
       }
     }
 
     document.getElementById('hintBtn').addEventListener('click', () => {
+      const ln = currentLine();
+      if (moveIndex >= ln.moves.length) return;
       showHint = true;
       feedbackEl.className = 'feedback hint';
-      feedbackEl.textContent = currentSteps()[stepIndex].hint;
+      feedbackEl.textContent = ln.moves[moveIndex].hint;
       render();
     });
-    document.getElementById('resetBtn').addEventListener('click', () => loadStep(stepIndex));
-    nextBtn.addEventListener('click', () => {
-      if (stepIndex < currentSteps().length - 1) loadStep(stepIndex + 1);
-    });
 
-    loadChapter(0, 0);
+    document.getElementById('resetBtn').addEventListener('click', () => startChapter(chapterIndex, lineIndex));
+
+    initCoords();
+    startChapter(0, 0);
   </script>
 </body>
 </html>
-
