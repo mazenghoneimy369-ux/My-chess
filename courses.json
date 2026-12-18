@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدرب افتتاحية الإيطالي - نسخة مجانية</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --light-sq: #e2e8f0;
+      --dark-sq: #64748b;
+      --accent: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --sel: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      min-height: 100vh;
+    }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    h1 {
+      font-size: 1.25rem;
+      margin: 0;
+      text-align: center;
+    }
+    .board {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 3px solid #334155;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .sq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(24px, 8.5vw, 44px);
+      cursor: pointer;
+      position: relative;
+      transition: background 0.12s;
+    }
+    .light { background: var(--light-sq); color: #0f172a; }
+    .dark { background: var(--dark-sq); color: #0f172a; }
+    .selected { background: var(--sel) !important; }
+    .hint-sq { box-shadow: inset 0 0 0 4px var(--warn); }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid #334155;
+    }
+    .step-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
+    .desc { color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+    .feedback {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      display: none;
+    }
+    .feedback.ok { display: block; background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid var(--accent); }
+    .feedback.bad { display: block; background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid var(--err); }
+    .feedback.hint { display: block; background: rgba(245,158,11,0.18); color: #fde68a; border: 1px solid var(--warn); }
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button {
+      flex: 1;
+      padding: 11px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-hint { background: var(--warn); color: #0f172a; }
+    .btn-reset { background: #334155; color: var(--text); }
+    .btn-next { background: var(--accent); color: #052e16; display: none; }
+    .progress {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>مدرب افتتاحية الإيطالي ♟️</h1>
+    <div class="progress" id="progress">الخطوة 1 من 3</div>
+    <div class="board" id="board"></div>
+
+    <div class="card">
+      <div class="step-title" id="stepTitle"></div>
+      <div class="desc" id="stepDesc"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="actions">
+        <button class="btn-hint" id="hintBtn">تلميح</button>
+        <button class="btn-reset" id="resetBtn">إعادة</button>
+        <button class="btn-next" id="nextBtn">الخطوة التالية</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PIECES = {
+      K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙',
+      k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟'
+    };
+
+    const STEPS = [
+      {
+        title: '1. السيطرة على المركز (e4)',
+        desc: 'أنت تلعب بالأبيض. اضغط على بيدق الملك (e2) ثم انقله خطوتين للأمام (e4).',
+        fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR',
+        from: 'e2',
+        to: 'e4',
+        hint: 'اختر البيدق الأبيض أمام الملك في المربع e2 وانقله إلى e4.',
+        okMsg: 'ممتاز! فتحت الطريق للفيل والوزير وسيطرت على مربع مهم في المركز.'
+      },
+      {
+        title: '2. تطوير الحصان (Nf3)',
+        desc: 'بعد رد الأسود بـ e5، طوّر حصان الملك من g1 إلى f3 لمهاجمة البيدق.',
+        fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR',
+        from: 'g1',
+        to: 'f3',
+        hint: 'حرّك الحصان الأبيض الموجود في g1 إلى المربع f3.',
+        okMsg: 'رائع! الحصان الآن يهاجم بيدق e5 ويجهز للتبييت.'
+      },
+      {
+        title: '3. الفيل الإيطالي (Bc4)',
+        desc: 'بعد رد الأسود بـ Nc6، انقل الفيل من f1 إلى c4 للضغط على أضعف نقطة (f7).',
+        fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R',
+        from: 'f1',
+        to: 'c4',
+        hint: 'حرّك الفيل الأبيض من المربع f1 إلى c4.',
+        okMsg: 'أحسنت! دي هي الوضعية الشهيرة لافتتاحية الإيطالي.'
+      }
+    ];
+
+    let stepIndex = 0;
+    let boardState = [];
+    let selected = null;
+    let showHint = false;
+    let solved = false;
+
+    const files = ['a','b','c','d','e','f','g','h'];
+    const boardEl = document.getElementById('board');
+    const progressEl = document.getElementById('progress');
+    const titleEl = document.getElementById('stepTitle');
+    const descEl = document.getElementById('stepDesc');
+    const feedbackEl = document.getElementById('feedback');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function parseFen(fen) {
+      return fen.split('/').map(row => {
+        const res = [];
+        for (const ch of row) {
+          if (isNaN(ch)) res.push(ch);
+          else for (let i = 0; i < Number(ch); i++) res.push('');
+        }
+        return res;
+      });
+    }
+
+    function coordToName(r, c) {
+      return files[c] + (8 - r);
+    }
+
+    function loadStep(i) {
+      stepIndex = i;
+      const step = STEPS[i];
+      boardState = parseFen(step.fen);
+      selected = null;
+      showHint = false;
+      solved = false;
+      progressEl.textContent = `الخطوة ${i + 1} من ${STEPS.length}`;
+      titleEl.textContent = step.title;
+      descEl.textContent = step.desc;
+      feedbackEl.className = 'feedback';
+      feedbackEl.textContent = '';
+      nextBtn.style.display = 'none';
+      render();
+    }
+
+    function render() {
+      const step = STEPS[stepIndex];
+      boardEl.innerHTML = '';
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const sq = document.createElement('div');
+          const name = coordToName(r, c);
+          const isLight = (r + c) % 2 === 0;
+          sq.className = `sq ${isLight ? 'light' : 'dark'}`;
+          if (selected && selected.r === r && selected.c === c) sq.classList.add('selected');
+          if (showHint && (name === step.from || name === step.to)) sq.classList.add('hint-sq');
+
+          const p = boardState[r][c];
+          if (p) sq.textContent = PIECES[p];
+          sq.addEventListener('click', () => handleTap(r, c));
+          boardEl.appendChild(sq);
+        }
+      }
+    }
+
+    function handleTap(r, c) {
+      if (solved) return;
+      const step = STEPS[stepIndex];
+      const name = coordToName(r, c);
+      const piece = boardState[r][c];
+
+      if (!selected) {
+        if (!piece) return;
+        selected = { r, c, name, piece };
+        render();
+        return;
+      }
+
+      if (selected.r === r && selected.c === c) {
+        selected = null;
+        render();
+        return;
+      }
+
+      if (selected.name === step.from && name === step.to) {
+        boardState[r][c] = selected.piece;
+        boardState[selected.r][selected.c] = '';
+        selected = null;
+        showHint = false;
+        solved = true;
+        feedbackEl.className = 'feedback ok';
+        feedbackEl.textContent = step.okMsg;
+        if (stepIndex < STEPS.length - 1) {
+          nextBtn.style.display = 'block';
+        } else {
+          feedbackEl.textContent += ' 🎉 مبروك، خلصت كل الخطوات!';
+        }
+        render();
+      } else {
+        selected = null;
+        feedbackEl.className = 'feedback bad';
+        feedbackEl.textContent = 'نقلة غير صحيحة لهذه الخطوة، جرّب تاني أو اضغط على زر التلميح.';
+        render();
+      }
+    }
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      showHint = true;
+      feedbackEl.className = 'feedback hint';
+      feedbackEl.textContent = STEPS[stepIndex].hint;
+      render();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => loadStep(stepIndex));
+    nextBtn.addEventListener('click', () => {
+      if (stepIndex < STEPS.length - 1) loadStep(stepIndex + 1);
+    });
+
+    loadStep(0);
+  </script>
+</body>
+</html>
