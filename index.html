@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>أكاديمية الافتتاح الإيطالي — Chessfactor Edition</title>
+  <title>أكاديمية الافتتاح الإيطالي — Chessfactor Pro</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -29,13 +29,29 @@
     }
     .app {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
+    header { display: flex; flex-direction: column; gap: 4px; }
     h1 { font-size: 1.2rem; margin: 0; text-align: center; }
-    .meta { text-align: center; font-size: 0.78rem; color: var(--muted); }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .badge-review {
+      color: #fde68a;
+      background: rgba(245,158,11,0.15);
+      border: 1px solid rgba(245,158,11,0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
     .bar {
       display: flex;
       gap: 8px;
@@ -68,12 +84,17 @@
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     .line-pill.active {
       background: rgba(34,197,94,0.22);
       color: #86efac;
       border-color: var(--accent);
     }
+    .line-pill.needs-review { border-color: var(--warn); }
+    .dot-warn { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); display: inline-block; }
     .progress { text-align: center; font-size: 0.85rem; color: var(--muted); }
 
     .board-frame {
@@ -155,13 +176,34 @@
     .opp-sq { box-shadow: inset 0 0 0 4px #38bdf8; }
     .hint-sq { box-shadow: inset 0 0 0 4px var(--warn); }
 
+    .nav-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .nav-btn {
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
     .card {
       background: var(--card);
       border-radius: 12px;
       padding: 14px;
       border: 1px solid #334155;
     }
-    .step-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
+    .step-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .step-title { font-weight: 700; font-size: 1.05rem; }
+    .score-pill { font-size: 0.76rem; color: #cbd5e1; background: #0f172a; padding: 3px 8px; border-radius: 999px; border: 1px solid #334155; }
     .desc { color: var(--muted); font-size: 0.94rem; line-height: 1.5; }
     .plan {
       margin-top: 8px;
@@ -184,6 +226,7 @@
       overflow-x: auto;
       white-space: nowrap;
     }
+    .pgn-strip.blurred { filter: blur(5px); user-select: none; }
     .feedback {
       margin-top: 10px;
       padding: 10px;
@@ -194,24 +237,71 @@
     .feedback.ok { display: block; background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid var(--accent); }
     .feedback.bad { display: block; background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid var(--err); }
     .feedback.hint { display: block; background: rgba(245,158,11,0.18); color: #fde68a; border: 1px solid var(--warn); }
-    .actions { display: flex; gap: 8px; margin-top: 12px; }
-    button {
-      flex: 1;
-      padding: 11px;
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button.act {
+      flex: 1 1 100px;
+      padding: 10px;
       border-radius: 8px;
       border: none;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       cursor: pointer;
     }
     .btn-hint { background: var(--warn); color: #0f172a; }
+    .btn-quiz.active { background: #a855f7; color: #fff; }
+    .btn-quiz { background: #312e81; color: #e0e7ff; }
+    .btn-icon { flex: 0 0 auto; padding: 10px 12px; background: #0f172a; color: var(--text); border: 1px solid #475569; }
     .btn-reset { background: #334155; color: var(--text); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2,6,23,0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid #475569;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal h2 { margin: 0; font-size: 1rem; }
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.82rem;
+      direction: ltr;
+    }
+    .modal-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .modal-row button { flex: 1; padding: 9px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
   <div class="app">
-    <h1>أكاديمية الافتتاح الإيطالي ♟️</h1>
-    <div class="meta" id="totalStats"></div>
+    <header>
+      <h1>أكاديمية الافتتاح الإيطالي ♟️</h1>
+      <div class="meta-row">
+        <span id="totalStats"></span>
+        <span class="badge-review" id="reviewBadge" title="الانتقال لتفريع يحتاج مراجعة"></span>
+      </div>
+    </header>
+
     <div class="bar" id="chaptersBar"></div>
     <div class="bar" id="linesBar"></div>
     <div class="progress" id="progress"></div>
@@ -222,17 +312,45 @@
         <div class="board" id="board"></div>
         <div class="files" id="files"></div>
       </div>
+      <div class="nav-bar">
+        <button class="nav-btn" id="firstBtn" title="البداية">|&lt;</button>
+        <button class="nav-btn" id="prevBtn" title="رجوع">&lt;</button>
+        <button class="nav-btn" id="nextBtn" title="تقدم">&gt;</button>
+        <button class="nav-btn" id="lastBtn" title="النهاية">&gt;|</button>
+        <button class="nav-btn" id="exploreBtn" title="وضع استكشاف حر">استكشاف</button>
+        <button class="nav-btn" id="flipBtn" title="قلب الرقعة">⇄</button>
+      </div>
     </div>
 
     <div class="card">
-      <div class="step-title" id="stepTitle"></div>
+      <div class="step-row">
+        <div class="step-title" id="stepTitle"></div>
+        <div class="score-pill" id="drillStats"></div>
+      </div>
       <div class="desc" id="stepDesc"></div>
       <div class="plan" id="planBox"></div>
       <div class="pgn-strip" id="pgnStrip"></div>
       <div class="feedback" id="feedback"></div>
       <div class="actions">
-        <button class="btn-hint" id="hintBtn">تلميح</button>
-        <button class="btn-reset" id="resetBtn">إعادة التفريع</button>
+        <button class="act btn-hint" id="hintBtn">تلميح</button>
+        <button class="act btn-quiz" id="quizBtn">Quiz</button>
+        <button class="act btn-icon" id="soundBtn" title="تبديل الصوت">🔊</button>
+        <button class="act btn-icon" id="ioBtn" title="استيراد/تصدير PGN وJSON">PGN/JSON</button>
+        <button class="act btn-reset" id="resetBtn">إعادة</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="ioModal">
+    <div class="modal">
+      <h2>استيراد PGN جديد أو تصدير/استيراد تقدم JSON</h2>
+      <input id="customTitle" type="text" placeholder="اسم التفريع المخصص (مثال: Italian Custom)" style="padding:8px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;" />
+      <textarea id="ioArea" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 ... أو الصق JSON التقدم هنا"></textarea>
+      <div class="modal-row">
+        <button id="addPgnBtn" style="background:#22c55e;color:#0f172a;">إضافة كـ PGN</button>
+        <button id="exportJsonBtn" style="background:#38bdf8;color:#0f172a;">تصدير JSON</button>
+        <button id="importJsonBtn" style="background:#f59e0b;color:#0f172a;">استيراد JSON</button>
+        <button id="closeModalBtn" style="background:#334155;color:#fff;">إغلاق</button>
       </div>
     </div>
   </div>
@@ -252,6 +370,55 @@
 
     const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
     const FILES = ['a','b','c','d','e','f','g','h'];
+    const STORAGE_KEY = 'chessfactor_italian_pro_v1';
+    const SOUND_KEY = 'chessfactor_sound_enabled_v1';
+
+    let soundEnabled = localStorage.getItem(SOUND_KEY) !== '0';
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function playTone({ freq = 220, endFreq = 110, duration = 0.08, type = 'triangle', gainPeak = 0.18, delay = 0 }) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), now + duration);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+    function playMoveSound() { playTone({ freq: 260, endFreq: 115, duration: 0.075, type: 'triangle', gainPeak: 0.2 }); }
+    function playCaptureSound() {
+      playTone({ freq: 195, endFreq: 68, duration: 0.11, type: 'sawtooth', gainPeak: 0.16 });
+      playTone({ freq: 420, endFreq: 180, duration: 0.055, type: 'triangle', gainPeak: 0.12, delay: 0.015 });
+    }
+    function playCastleSound() {
+      playTone({ freq: 250, endFreq: 120, duration: 0.07, type: 'triangle', gainPeak: 0.18 });
+      playTone({ freq: 310, endFreq: 150, duration: 0.075, type: 'triangle', gainPeak: 0.18, delay: 0.085 });
+    }
+    function playCheckSound() { playTone({ freq: 580, endFreq: 440, duration: 0.13, type: 'sine', gainPeak: 0.14 }); }
+    function playErrorSound() { playTone({ freq: 150, endFreq: 115, duration: 0.12, type: 'sine', gainPeak: 0.12 }); }
+    function playSoundForMove(stBefore, mv, san = '') {
+      const isCapture = Boolean(stBefore.board[mv.to.r][mv.to.c] || mv.ep || san.includes('x'));
+      if (mv.castle) playCastleSound();
+      else if (isCapture) playCaptureSound();
+      else playMoveSound();
+      if (san.includes('+') || san.includes('#')) setTimeout(() => playCheckSound(), 90);
+    }
 
     const CHAPTERS = [
       {
@@ -263,11 +430,7 @@
             name: 'الرئيسي (5...d6)',
             plan: 'تأمين الملك، دعم d4 بـ c3، ثم ربط الرخ على e1.',
             pgn: 'e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 c3 d6 d4 exd4 cxd4 Bb6 Nc3 O-O Re1 Bg4 Be3',
-            notes: {
-              0: 'السيطرة على المركز.', 2: 'مهاجمة e5.', 4: 'الضغط على f7.', 6: 'تأمين الملك.',
-              8: 'تحضير لكسر الوسط.', 10: 'كسر المركز.', 12: 'استعادة البيدق.', 14: 'إكمال انتشار الأحصنة.',
-              16: 'ربط الرخ في الوسط.', 18: 'تثبيت d4 وتجهيز Middle Game.'
-            }
+            notes: { 0: 'السيطرة على المركز.', 2: 'مهاجمة e5.', 4: 'الضغط على f7.', 6: 'تأمين الملك.', 8: 'تحضير لكسر الوسط.', 10: 'كسر المركز.', 12: 'استعادة البيدق.', 14: 'إكمال انتشار الأحصنة.', 16: 'ربط الرخ في الوسط.', 18: 'تثبيت d4 وتجهيز Middle Game.' }
           },
           {
             id: 'hungarian',
@@ -364,18 +527,18 @@
             notes: { 6: 'فتح المركز فوراً.' }
           }
         ]
+      },
+      {
+        id: 'custom-pgn',
+        title: '6. تفريعاتي (PGN)',
+        lines: []
       }
     ];
 
+    // --- محرك شطرنج ---
     function cloneState(st) {
-      return {
-        board: st.board.map(r => r.slice()),
-        turn: st.turn,
-        castling: { ...st.castling },
-        ep: st.ep ? { ...st.ep } : null
-      };
+      return { board: st.board.map(r => r.slice()), turn: st.turn, castling: { ...st.castling }, ep: st.ep ? { ...st.ep } : null };
     }
-
     function parseFen(fen) {
       const [placement, turn, castling, ep] = fen.split(' ');
       const board = placement.split('/').map(row => {
@@ -387,18 +550,11 @@
         return arr;
       });
       return {
-        board,
-        turn: turn || 'w',
-        castling: {
-          K: castling.includes('K'),
-          Q: castling.includes('Q'),
-          k: castling.includes('k'),
-          q: castling.includes('q')
-        },
+        board, turn: turn || 'w',
+        castling: { K: castling.includes('K'), Q: castling.includes('Q'), k: castling.includes('k'), q: castling.includes('q') },
         ep: ep && ep !== '-' ? { c: FILES.indexOf(ep[0]), r: 8 - Number(ep[1]) } : null
       };
     }
-
     function isWhitePiece(p) { return p && p === p.toUpperCase(); }
     function coordToName(r, c) { return FILES[c] + (8 - r); }
     function nameToCoord(name) { return { c: FILES.indexOf(name[0]), r: 8 - Number(name[1]) }; }
@@ -441,36 +597,27 @@
       }
       return false;
     }
-
     function findKing(board, isWhite) {
       const k = isWhite ? 'K' : 'k';
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (board[r][c] === k) return { r, c };
       return null;
     }
-
     function isKingInCheck(board, isWhite) {
       const kp = findKing(board, isWhite);
-      if (!kp) return false;
-      return isSquareAttacked(board, kp.r, kp.c, !isWhite);
+      return kp ? isSquareAttacked(board, kp.r, kp.c, !isWhite) : false;
     }
-
     function generatePseudoMoves(st, r, c) {
       const p = st.board[r][c];
       if (!p) return [];
-      const w = isWhitePiece(p);
-      const type = p.toUpperCase();
-      const moves = [];
+      const w = isWhitePiece(p), type = p.toUpperCase(), moves = [];
       const add = (tr, tc, promo = null, castle = null) => {
         if (tr < 0 || tr > 7 || tc < 0 || tc > 7) return;
-        const target = st.board[tr][tc];
-        if (target && isWhitePiece(target) === w) return;
+        const t = st.board[tr][tc];
+        if (t && isWhitePiece(t) === w) return;
         moves.push({ from: { r, c }, to: { r: tr, c: tc }, promo, castle });
       };
-
       if (type === 'P') {
-        const dir = w ? -1 : 1;
-        const startRow = w ? 6 : 1;
-        const promoRow = w ? 0 : 7;
+        const dir = w ? -1 : 1, startRow = w ? 6 : 1, promoRow = w ? 0 : 7;
         if (!st.board[r + dir]?.[c]) {
           if (r + dir === promoRow) ['Q','R','B','N'].forEach(pr => add(r + dir, c, w ? pr : pr.toLowerCase()));
           else add(r + dir, c);
@@ -483,9 +630,7 @@
           if (t && isWhitePiece(t) !== w) {
             if (nr === promoRow) ['Q','R','B','N'].forEach(pr => add(nr, nc, w ? pr : pr.toLowerCase()));
             else add(nr, nc);
-          } else if (st.ep && st.ep.r === nr && st.ep.c === nc) {
-            moves.push({ from: { r, c }, to: { r: nr, c: nc }, ep: true });
-          }
+          } else if (st.ep && st.ep.r === nr && st.ep.c === nc) moves.push({ from: { r, c }, to: { r: nr, c: nc }, ep: true });
         }
       } else if (type === 'N') {
         for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) add(r + dr, c + dc);
@@ -507,22 +652,16 @@
         const row = w ? 7 : 0;
         if (r === row && c === 4 && !isKingInCheck(st.board, w)) {
           if ((w ? st.castling.K : st.castling.k) && !st.board[row][5] && !st.board[row][6] &&
-              !isSquareAttacked(st.board, row, 5, !w) && !isSquareAttacked(st.board, row, 6, !w)) {
-            add(row, 6, null, 'K');
-          }
+              !isSquareAttacked(st.board, row, 5, !w) && !isSquareAttacked(st.board, row, 6, !w)) add(row, 6, null, 'K');
           if ((w ? st.castling.Q : st.castling.q) && !st.board[row][3] && !st.board[row][2] && !st.board[row][1] &&
-              !isSquareAttacked(st.board, row, 3, !w) && !isSquareAttacked(st.board, row, 2, !w)) {
-            add(row, 2, null, 'Q');
-          }
+              !isSquareAttacked(st.board, row, 3, !w) && !isSquareAttacked(st.board, row, 2, !w)) add(row, 2, null, 'Q');
         }
       }
       return moves;
     }
-
     function applyLegalMove(st, mv) {
       const next = cloneState(st);
-      const p = next.board[mv.from.r][mv.from.c];
-      const w = isWhitePiece(p);
+      const p = next.board[mv.from.r][mv.from.c], w = isWhitePiece(p);
       next.board[mv.to.r][mv.to.c] = mv.promo || p;
       next.board[mv.from.r][mv.from.c] = '';
       if (mv.ep) next.board[mv.from.r][mv.to.c] = '';
@@ -532,9 +671,7 @@
         else { next.board[row][3] = next.board[row][0]; next.board[row][0] = ''; }
       }
       next.ep = null;
-      if (p.toUpperCase() === 'P' && Math.abs(mv.to.r - mv.from.r) === 2) {
-        next.ep = { r: (mv.from.r + mv.to.r) / 2, c: mv.from.c };
-      }
+      if (p.toUpperCase() === 'P' && Math.abs(mv.to.r - mv.from.r) === 2) next.ep = { r: (mv.from.r + mv.to.r) / 2, c: mv.from.c };
       if (p === 'K') { next.castling.K = false; next.castling.Q = false; }
       if (p === 'k') { next.castling.k = false; next.castling.q = false; }
       if ((mv.from.r === 7 && mv.from.c === 7) || (mv.to.r === 7 && mv.to.c === 7)) next.castling.K = false;
@@ -542,13 +679,10 @@
       if ((mv.from.r === 0 && mv.from.c === 7) || (mv.to.r === 0 && mv.to.c === 7)) next.castling.k = false;
       if ((mv.from.r === 0 && mv.from.c === 0) || (mv.to.r === 0 && mv.to.c === 0)) next.castling.q = false;
       next.turn = w ? 'b' : 'w';
-      if (isKingInCheck(next.board, w)) return null;
-      return next;
+      return isKingInCheck(next.board, w) ? null : next;
     }
-
     function allLegalMoves(st) {
-      const res = [];
-      const w = st.turn === 'w';
+      const res = [], w = st.turn === 'w';
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
         const p = st.board[r][c];
         if (!p || isWhitePiece(p) !== w) continue;
@@ -559,30 +693,24 @@
       }
       return res;
     }
-
     function parseSan(st, san) {
       const clean = san.replace(/[+#?!]/g, '').trim();
       const legal = allLegalMoves(st);
       if (clean === 'O-O' || clean === '0-0') return legal.find(m => m.castle === 'K') || null;
       if (clean === 'O-O-O' || clean === '0-0-0') return legal.find(m => m.castle === 'Q') || null;
-
-      let promo = null;
-      let s = clean;
+      let promo = null, s = clean;
       if (s.includes('=')) {
         const parts = s.split('=');
         s = parts[0];
         promo = parts[1][0].toUpperCase();
         if (st.turn === 'b') promo = promo.toLowerCase();
       }
-      const toName = s.slice(-2);
-      const to = nameToCoord(toName);
+      const to = nameToCoord(s.slice(-2));
       s = s.slice(0, -2).replace('x', '');
-
       let pieceType = 'P';
       if (/^[KQRBN]/.test(s)) { pieceType = s[0]; s = s.slice(1); }
       const disambFile = s[0] && FILES.includes(s[0]) ? FILES.indexOf(s[0]) : null;
       const disambRank = s[s.length - 1] && /[1-8]/.test(s[s.length - 1]) ? 8 - Number(s[s.length - 1]) : null;
-
       return legal.find(m => {
         const p = st.board[m.from.r][m.from.c];
         if (p.toUpperCase() !== pieceType) return false;
@@ -594,44 +722,49 @@
       }) || null;
     }
 
-    const STORAGE_KEY = 'chessfactor_italian_san_v1';
+    // --- التخزين والحالة ---
+    function loadStore() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        return { progress: raw.progress || {}, drills: raw.drills || {}, customLines: raw.customLines || [] };
+      } catch { return { progress: {}, drills: {}, customLines: [] }; }
+    }
+    let store = loadStore();
+    CHAPTERS[CHAPTERS.length - 1].lines = store.customLines;
+    function saveStore() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {} }
+
     const chaptersBarEl = document.getElementById('chaptersBar');
     const linesBarEl = document.getElementById('linesBar');
     const progressEl = document.getElementById('progress');
     const totalStatsEl = document.getElementById('totalStats');
+    const reviewBadgeEl = document.getElementById('reviewBadge');
     const boardEl = document.getElementById('board');
     const titleEl = document.getElementById('stepTitle');
+    const drillStatsEl = document.getElementById('drillStats');
     const descEl = document.getElementById('stepDesc');
     const planBoxEl = document.getElementById('planBox');
     const pgnStripEl = document.getElementById('pgnStrip');
     const feedbackEl = document.getElementById('feedback');
+    const soundBtn = document.getElementById('soundBtn');
+    const quizBtn = document.getElementById('quizBtn');
+    const exploreBtn = document.getElementById('exploreBtn');
+    const ioModal = document.getElementById('ioModal');
 
-    let chapterIndex = 0, lineIndex = 0, plyIndex = 0;
-    let state = parseFen(START_FEN);
+    let chapterIndex = 0, lineIndex = 0, plyIndex = 0, viewIndex = 0;
+    let historyStates = [parseFen(START_FEN)];
     let expectedMoves = [];
     let selected = null, oppHighlight = null, showHint = false, locked = false, replyTimer = null;
+    let flipped = false, quizMode = false, exploreMode = false;
+    let exploreState = null, exploreSelected = null;
 
-    function initCoords() {
-      const ranksEl = document.getElementById('ranks');
-      const filesEl = document.getElementById('files');
-      ranksEl.innerHTML = '';
-      filesEl.innerHTML = '';
-      for (let r = 8; r >= 1; r--) { const d = document.createElement('div'); d.textContent = r; ranksEl.appendChild(d); }
-      FILES.forEach(f => { const d = document.createElement('div'); d.textContent = f; filesEl.appendChild(d); });
-    }
-
-    function getSaved() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; } }
-    function saveProgress(key, count) {
-      const data = getSaved();
-      data[key] = Math.max(data[key] || 0, count);
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
-    }
-
-    function currentLine() { return CHAPTERS[chapterIndex].lines[lineIndex]; }
+    function lineKey(ch, ln) { return `${ch.id}:${ln.id}`; }
+    function currentChapter() { return CHAPTERS[chapterIndex]; }
+    function currentLine() { return currentChapter().lines[lineIndex] || null; }
 
     function buildLineMoves(ln) {
+      if (!ln) return [];
+      const tokens = ln.pgn.replace(/\{[^}]*\}|\([^)]*\)|\d+\.+/g, ' ').trim().split(/\s+/).filter(Boolean);
       let st = parseFen(START_FEN);
-      const tokens = ln.pgn.trim().split(/\s+/);
       const out = [];
       for (let i = 0; i < tokens.length; i++) {
         const mv = parseSan(st, tokens[i]);
@@ -642,15 +775,41 @@
       return out;
     }
 
-    function renderTotalStats() {
-      const saved = getSaved();
-      let totalLines = 0, doneLines = 0;
+    function needsReview(ch, ln) {
+      const d = store.drills[lineKey(ch, ln)];
+      return Boolean(d && (d.errors > 0 || d.hints > 0));
+    }
+
+    function findNextReviewLine() {
+      for (let ci = 0; ci < CHAPTERS.length; ci++) {
+        for (let li = 0; li < CHAPTERS[ci].lines.length; li++) {
+          if (needsReview(CHAPTERS[ci], CHAPTERS[ci].lines[li])) return { ci, li };
+        }
+      }
+      return null;
+    }
+
+    function initCoords() {
+      const ranksEl = document.getElementById('ranks');
+      const filesEl = document.getElementById('files');
+      ranksEl.innerHTML = '';
+      filesEl.innerHTML = '';
+      const rankOrder = flipped ? [1,2,3,4,5,6,7,8] : [8,7,6,5,4,3,2,1];
+      const fileOrder = flipped ? [...FILES].reverse() : FILES;
+      rankOrder.forEach(r => { const d = document.createElement('div'); d.textContent = r; ranksEl.appendChild(d); });
+      fileOrder.forEach(f => { const d = document.createElement('div'); d.textContent = f; filesEl.appendChild(d); });
+    }
+
+    function renderHeaderStats() {
+      let total = 0, done = 0, reviewCount = 0;
       CHAPTERS.forEach(ch => ch.lines.forEach(ln => {
-        totalLines++;
+        total++;
         const seq = buildLineMoves(ln);
-        if ((saved[`${ch.id}:${ln.id}`] || 0) >= seq.length) doneLines++;
+        if ((store.progress[lineKey(ch, ln)] || 0) >= seq.length && seq.length > 0) done++;
+        if (needsReview(ch, ln)) reviewCount++;
       }));
-      totalStatsEl.textContent = `إتمام التفريعات: ${doneLines} / ${totalLines}`;
+      totalStatsEl.textContent = `إتمام التفريعات: ${done} / ${total}`;
+      reviewBadgeEl.textContent = reviewCount ? `راجع دول الأول (${reviewCount})` : 'لا توجد أخطاء للمراجعة';
     }
 
     function renderChaptersBar() {
@@ -665,15 +824,22 @@
     }
 
     function renderLinesBar() {
-      const saved = getSaved();
-      const ch = CHAPTERS[chapterIndex];
+      const ch = currentChapter();
       linesBarEl.innerHTML = '';
+      if (!ch.lines.length) {
+        const span = document.createElement('span');
+        span.style.fontSize = '0.8rem';
+        span.style.color = '#94a3b8';
+        span.textContent = 'لا توجد تفريعات مضافة بعد — اضغط PGN/JSON لإضافة تفريع.';
+        linesBarEl.appendChild(span);
+        return;
+      }
       ch.lines.forEach((ln, idx) => {
         const seq = buildLineMoves(ln);
-        const done = saved[`${ch.id}:${ln.id}`] || 0;
+        const done = store.progress[lineKey(ch, ln)] || 0;
         const btn = document.createElement('button');
-        btn.className = `line-pill ${idx === lineIndex ? 'active' : ''}`;
-        btn.textContent = `${ln.name} (${done}/${seq.length})`;
+        btn.className = `line-pill ${idx === lineIndex ? 'active' : ''} ${needsReview(ch, ln) ? 'needs-review' : ''}`;
+        btn.innerHTML = `${needsReview(ch, ln) ? '<span class="dot-warn"></span>' : ''}${ln.name} (${done}/${seq.length})`;
         btn.addEventListener('click', () => startLine(chapterIndex, idx));
         linesBarEl.appendChild(btn);
       });
@@ -684,44 +850,76 @@
       chapterIndex = cIdx;
       lineIndex = lIdx;
       plyIndex = 0;
+      viewIndex = 0;
+      exploreMode = false;
+      exploreState = null;
+      exploreSelected = null;
       selected = null; oppHighlight = null; showHint = false; locked = false;
-      state = parseFen(START_FEN);
+      historyStates = [parseFen(START_FEN)];
       expectedMoves = buildLineMoves(currentLine());
       renderChaptersBar();
       renderLinesBar();
-      renderTotalStats();
+      renderHeaderStats();
       syncUI();
       render();
     }
 
     function syncUI() {
-      const ch = CHAPTERS[chapterIndex];
-      const ln = currentLine();
-      const cur = expectedMoves[Math.min(plyIndex, expectedMoves.length - 1)];
+      const ch = currentChapter(), ln = currentLine();
+      exploreBtn.classList.toggle('active', exploreMode);
+      quizBtn.classList.toggle('active', quizMode);
+      soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+      pgnStripEl.classList.toggle('blurred', quizMode && plyIndex < expectedMoves.length);
+
+      if (!ln || !expectedMoves.length) {
+        progressEl.textContent = ch.title;
+        titleEl.textContent = 'أضف تفريع PGN';
+        descEl.textContent = 'استخدم زر PGN/JSON لإضافة تفريعك الخاص.';
+        planBoxEl.textContent = '';
+        pgnStripEl.textContent = '';
+        drillStatsEl.textContent = 'أخطاء: 0 | تلميحات: 0';
+        return;
+      }
+
+      const d = store.drills[lineKey(ch, ln)] || { errors: 0, hints: 0 };
+      drillStatsEl.textContent = `أخطاء: ${d.errors} | تلميحات: ${d.hints}`;
       const moveNum = Math.floor(plyIndex / 2) + 1;
-      progressEl.textContent = `${ch.title} • ${ln.name} — النقلة ${moveNum} (دور الأبيض)`;
-      titleEl.textContent = cur ? `${moveNum}. ${cur.san}` : 'اكتمل التفريع';
-      descEl.textContent = cur ? cur.note : 'ممتاز، خلصت التفريع ده.';
-      planBoxEl.textContent = ln.plan;
+      progressEl.textContent = exploreMode
+        ? `${ch.title} • ${ln.name} — وضع استكشاف حر`
+        : `${ch.title} • ${ln.name} — النقلة ${moveNum} (معاينة ${viewIndex}/${plyIndex})`;
+
+      const cur = expectedMoves[Math.min(plyIndex, expectedMoves.length - 1)];
+      titleEl.textContent = plyIndex >= expectedMoves.length ? 'اكتمل التفريع' : `${moveNum}. ${cur.san}`;
+      descEl.textContent = quizMode && plyIndex < expectedMoves.length
+        ? 'وضع Quiz: الملاحظات مخفية — نفّذ النقلة الصحيحة.'
+        : (cur ? cur.note : 'ممتاز، خلصت التفريع ده.');
+      planBoxEl.textContent = ln.plan || 'تفريع PGN مخصص.';
       pgnStripEl.textContent = expectedMoves.map((m, i) => (i % 2 === 0 ? `${Math.floor(i/2)+1}. ${m.san}` : m.san)).join(' ');
       feedbackEl.className = 'feedback';
       feedbackEl.textContent = '';
     }
 
     function render() {
+      const boardToDraw = exploreMode ? exploreState.board : historyStates[viewIndex].board;
       const cur = expectedMoves[plyIndex];
       boardEl.innerHTML = '';
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
+
+      for (let vr = 0; vr < 8; vr++) {
+        for (let vc = 0; vc < 8; vc++) {
+          const r = flipped ? 7 - vr : vr;
+          const c = flipped ? 7 - vc : vc;
           const sq = document.createElement('div');
           const name = coordToName(r, c);
           sq.className = `sq ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
-          if (selected && selected.r === r && selected.c === c) sq.classList.add('selected');
-          if (oppHighlight && (name === oppHighlight.from || name === oppHighlight.to)) sq.classList.add('opp-sq');
-          if (showHint && cur && ((cur.mv.from.r === r && cur.mv.from.c === c) || (cur.mv.to.r === r && cur.mv.to.c === c))) {
+
+          const sel = exploreMode ? exploreSelected : selected;
+          if (sel && sel.r === r && sel.c === c) sq.classList.add('selected');
+          if (!exploreMode && oppHighlight && (name === oppHighlight.from || name === oppHighlight.to)) sq.classList.add('opp-sq');
+          if (!exploreMode && showHint && cur && ((cur.mv.from.r === r && cur.mv.from.c === c) || (cur.mv.to.r === r && cur.mv.to.c === c))) {
             sq.classList.add('hint-sq');
           }
-          const p = state.board[r][c];
+
+          const p = boardToDraw[r][c];
           if (p) {
             const img = document.createElement('img');
             img.src = PIECES[p];
@@ -733,30 +931,40 @@
           boardEl.appendChild(sq);
         }
       }
+
+      document.getElementById('firstBtn').disabled = exploreMode || viewIndex === 0;
+      document.getElementById('prevBtn').disabled = exploreMode || viewIndex === 0;
+      document.getElementById('nextBtn').disabled = exploreMode || viewIndex >= plyIndex;
+      document.getElementById('lastBtn').disabled = exploreMode || viewIndex >= plyIndex;
     }
 
     function runBlackReplyIfAny() {
-      const ch = CHAPTERS[chapterIndex];
-      const ln = currentLine();
+      const ch = currentChapter(), ln = currentLine();
       if (plyIndex >= expectedMoves.length) {
-        saveProgress(`${ch.id}:${ln.id}`, expectedMoves.length);
+        store.progress[lineKey(ch, ln)] = expectedMoves.length;
+        saveStore();
         renderLinesBar();
-        renderTotalStats();
+        renderHeaderStats();
         locked = false;
+        pgnStripEl.classList.remove('blurred');
         feedbackEl.className = 'feedback ok';
         feedbackEl.textContent = '🎉 خلصت التفريع بالكامل!';
         render();
         return;
       }
       const blackStep = expectedMoves[plyIndex];
-      if (state.turn === 'b') {
+      const stBefore = historyStates[plyIndex];
+      if (stBefore.turn === 'b') {
         replyTimer = setTimeout(() => {
           oppHighlight = { from: coordToName(blackStep.mv.from.r, blackStep.mv.from.c), to: coordToName(blackStep.mv.to.r, blackStep.mv.to.c) };
-          state = blackStep.mv.next;
+          historyStates.push(blackStep.mv.next);
           plyIndex++;
-          saveProgress(`${ch.id}:${ln.id}`, plyIndex);
+          viewIndex = plyIndex;
+          playSoundForMove(stBefore, blackStep.mv, blackStep.san);
+          store.progress[lineKey(ch, ln)] = Math.max(store.progress[lineKey(ch, ln)] || 0, plyIndex);
+          saveStore();
           renderLinesBar();
-          renderTotalStats();
+          renderHeaderStats();
           feedbackEl.className = 'feedback hint';
           feedbackEl.textContent = `الخصم لعب ${blackStep.san} — دورك الآن.`;
           locked = false;
@@ -764,7 +972,7 @@
             const nextW = expectedMoves[plyIndex];
             const moveNum = Math.floor(plyIndex / 2) + 1;
             titleEl.textContent = `${moveNum}. ${nextW.san}`;
-            descEl.textContent = nextW.note;
+            descEl.textContent = quizMode ? 'وضع Quiz: الملاحظات مخفية.' : nextW.note;
           }
           render();
         }, 550);
@@ -776,13 +984,40 @@
     }
 
     function handleTap(r, c) {
-      if (locked || state.turn !== 'w') return;
-      const ch = CHAPTERS[chapterIndex];
-      const ln = currentLine();
+      if (exploreMode) {
+        const piece = exploreState.board[r][c];
+        if (!exploreSelected) {
+          if (!piece || isWhitePiece(piece) !== (exploreState.turn === 'w')) return;
+          exploreSelected = { r, c };
+          render();
+          return;
+        }
+        if (exploreSelected.r === r && exploreSelected.c === c) { exploreSelected = null; render(); return; }
+        const legal = allLegalMoves(exploreState);
+        const found = legal.find(m => m.from.r === exploreSelected.r && m.from.c === exploreSelected.c && m.to.r === r && m.to.c === c);
+        if (found) {
+          const prev = exploreState;
+          exploreState = found.next;
+          exploreSelected = null;
+          playSoundForMove(prev, found, '');
+          feedbackEl.className = 'feedback hint';
+          feedbackEl.textContent = 'نقلة استكشاف — اضغط "استكشاف" للعودة للتدريب.';
+        } else {
+          exploreSelected = null;
+          playErrorSound();
+        }
+        render();
+        return;
+      }
+
+      if (locked || viewIndex !== plyIndex) return;
+      const ch = currentChapter(), ln = currentLine();
+      const stBefore = historyStates[plyIndex];
+      if (!stBefore || stBefore.turn !== 'w') return;
       const cur = expectedMoves[plyIndex];
       if (!cur) return;
 
-      const piece = state.board[r][c];
+      const piece = stBefore.board[r][c];
       if (!selected) {
         if (!piece || !isWhitePiece(piece)) return;
         selected = { r, c };
@@ -792,34 +1027,125 @@
       if (selected.r === r && selected.c === c) { selected = null; render(); return; }
 
       if (selected.r === cur.mv.from.r && selected.c === cur.mv.from.c && cur.mv.to.r === r && cur.mv.to.c === c) {
-        state = cur.mv.next;
+        historyStates.push(cur.mv.next);
         plyIndex++;
+        viewIndex = plyIndex;
         selected = null; showHint = false; oppHighlight = null; locked = true;
-        saveProgress(`${ch.id}:${ln.id}`, plyIndex);
+        playSoundForMove(stBefore, cur.mv, cur.san);
+        store.progress[lineKey(ch, ln)] = Math.max(store.progress[lineKey(ch, ln)] || 0, plyIndex);
+        saveStore();
         renderLinesBar();
-        renderTotalStats();
+        renderHeaderStats();
         feedbackEl.className = 'feedback ok';
         feedbackEl.textContent = `ممتاز (${cur.san})`;
         render();
         runBlackReplyIfAny();
       } else {
         selected = null;
+        const k = lineKey(ch, ln);
+        store.drills[k] = store.drills[k] || { errors: 0, hints: 0 };
+        store.drills[k].errors++;
+        saveStore();
+        renderLinesBar();
+        renderHeaderStats();
+        syncUI();
+        playErrorSound();
         feedbackEl.className = 'feedback bad';
         feedbackEl.textContent = 'نقلة غير صحيحة، جرّب التلميح.';
         render();
       }
     }
 
+    // تنقل، استكشاف، قلب، Quiz، صوت، PGN/JSON
+    document.getElementById('firstBtn').addEventListener('click', () => { viewIndex = 0; render(); syncUI(); });
+    document.getElementById('prevBtn').addEventListener('click', () => { if (viewIndex > 0) { viewIndex--; render(); syncUI(); } });
+    document.getElementById('nextBtn').addEventListener('click', () => { if (viewIndex < plyIndex) { viewIndex++; render(); syncUI(); } });
+    document.getElementById('lastBtn').addEventListener('click', () => { viewIndex = plyIndex; render(); syncUI(); });
+
+    exploreBtn.addEventListener('click', () => {
+      exploreMode = !exploreMode;
+      exploreSelected = null;
+      exploreState = exploreMode ? cloneState(historyStates[viewIndex]) : null;
+      syncUI();
+      render();
+    });
+
+    document.getElementById('flipBtn').addEventListener('click', () => {
+      flipped = !flipped;
+      initCoords();
+      render();
+    });
+
+    quizBtn.addEventListener('click', () => {
+      quizMode = !quizMode;
+      syncUI();
+      render();
+    });
+
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(SOUND_KEY, soundEnabled ? '1' : '0');
+      soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playMoveSound();
+    });
+
     document.getElementById('hintBtn').addEventListener('click', () => {
+      const ch = currentChapter(), ln = currentLine();
       const cur = expectedMoves[plyIndex];
-      if (!cur) return;
+      if (!ln || !cur || exploreMode) return;
       showHint = true;
+      const k = lineKey(ch, ln);
+      store.drills[k] = store.drills[k] || { errors: 0, hints: 0 };
+      store.drills[k].hints++;
+      saveStore();
+      renderLinesBar();
+      renderHeaderStats();
+      syncUI();
       feedbackEl.className = 'feedback hint';
       feedbackEl.textContent = `${coordToName(cur.mv.from.r, cur.mv.from.c)} → ${coordToName(cur.mv.to.r, cur.mv.to.c)} (${cur.san})`;
       render();
     });
 
     document.getElementById('resetBtn').addEventListener('click', () => startLine(chapterIndex, lineIndex));
+
+    reviewBadgeEl.addEventListener('click', () => {
+      const target = findNextReviewLine();
+      if (target) startLine(target.ci, target.li);
+    });
+
+    document.getElementById('ioBtn').addEventListener('click', () => {
+      document.getElementById('ioArea').value = '';
+      ioModal.classList.add('open');
+    });
+    document.getElementById('closeModalBtn').addEventListener('click', () => ioModal.classList.remove('open'));
+    document.getElementById('addPgnBtn').addEventListener('click', () => {
+      const pgn = document.getElementById('ioArea').value.trim();
+      if (!pgn) return;
+      const name = document.getElementById('customTitle').value.trim() || `تفريع ${store.customLines.length + 1}`;
+      const ln = { id: `custom-${Date.now()}`, name, plan: 'تفريع PGN مضاف يدوياً.', pgn, notes: {} };
+      store.customLines.push(ln);
+      CHAPTERS[CHAPTERS.length - 1].lines = store.customLines;
+      saveStore();
+      ioModal.classList.remove('open');
+      startLine(CHAPTERS.length - 1, store.customLines.length - 1);
+    });
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      document.getElementById('ioArea').value = JSON.stringify(store, null, 2);
+    });
+    document.getElementById('importJsonBtn').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(document.getElementById('ioArea').value);
+        store = {
+          progress: parsed.progress || {},
+          drills: parsed.drills || {},
+          customLines: Array.isArray(parsed.customLines) ? parsed.customLines : []
+        };
+        CHAPTERS[CHAPTERS.length - 1].lines = store.customLines;
+        saveStore();
+        ioModal.classList.remove('open');
+        startLine(0, 0);
+      } catch { alert('JSON غير صالح'); }
+    });
 
     initCoords();
     startLine(0, 0);
