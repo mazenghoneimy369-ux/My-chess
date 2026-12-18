@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Chessly</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0b1120;
+      color: #f8fafc;
+      padding: 16px;
+    }
+    .container { max-width: 520px; margin: 0 auto; }
+    h1 { text-align: center; margin-bottom: 16px; }
+    .card {
+      background: #152036;
+      border: 1px solid #263552;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .title { font-weight: 800; font-size: 1.05rem; margin-bottom: 6px; }
+    .muted { color: #94a3b8; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>منصة الشطرنج الخاصة بي ♟️</h1>
+    <div id="status" class="muted" style="text-align:center;">جاري تحميل الدورات...</div>
+    <div id="courses"></div>
+  </div>
+
+  <script>
+    fetch('./courses.json')
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('status').style.display = 'none';
+        const box = document.getElementById('courses');
+        const list = Array.isArray(data) ? data : (data.openings || data.courses || [data]);
+        list.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'card';
+          div.innerHTML = `
+            <div class="title">${item.title || item.name || 'دورة شطرنج'}</div>
+            <div class="muted">${item.desc || item.description || 'جاهز للتدريب'}</div>
+          `;
+          box.appendChild(div);
+        });
+      })
+      .catch(() => {
+        document.getElementById('status').textContent = 'تأكد إن ملف courses.json موجود وبصيغة JSON صحيحة.';
+      });
+  </script>
+</body>
+</html>
