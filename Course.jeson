@@ -1,0 +1,447 @@
+{
+  "opening_name_ar": "الافتتاح الإيطالي",
+  "opening_name_en": "Italian Game",
+  "eco_codes": [
+    "C50",
+    "C51",
+    "C52",
+    "C53",
+    "C54",
+    "C55",
+    "C56",
+    "C57",
+    "C58",
+    "C59"
+  ],
+  "description_ar": "أحد أقدم وأشهر الافتتاحيات في الشطرنج، يهدف للسيطرة السريعة على المركز ونشر القطع الخفيفة مع الضغط المبكر على بيدق f7 الضعيف.",
+  "main_moves": [
+    {
+      "ply": 1,
+      "move": "e4",
+      "color": "white",
+      "explanation_ar": "السيطرة على المركز وفتح الطريق أمام الفيل والوزير."
+    },
+    {
+      "ply": 2,
+      "move": "e5",
+      "color": "black",
+      "explanation_ar": "رد متماثل ينافس على المركز ويفتح الطريق أمام فيل الملك."
+    },
+    {
+      "ply": 3,
+      "move": "Nf3",
+      "color": "white",
+      "explanation_ar": "تطوير الحصان لمكانه الطبيعي مع الهجوم المباشر على بيدق e5."
+    },
+    {
+      "ply": 4,
+      "move": "Nc6",
+      "color": "black",
+      "explanation_ar": "حماية بيدق e5 مع تطوير حصان الوزير للسيطرة على d4."
+    },
+    {
+      "ply": 5,
+      "move": "Bc4",
+      "color": "white",
+      "explanation_ar": "تطوير الفيل لمركز هجومي نشط يصوب مباشرة نحو نقطة الضعف f7."
+    }
+  ],
+  "variations": [
+    {
+      "name_ar": "جيوكو بيانو (اللعبة الهادئة)",
+      "name_en": "Giuoco Piano",
+      "eco": "C53-C54",
+      "description_ar": "الرد الكلاسيكي الصلب، حيث يطور الأسود فيله لمواجهة فيل الأبيض.",
+      "moves": [
+        {
+          "move": "Bc5",
+          "color": "black",
+          "explanation_ar": "تطوير الفيل لمربع نشط والضغط على بيدق f2 والسيطرة على d4."
+        }
+      ],
+      "sub_variations": [
+        {
+          "name_ar": "التفريع الرئيسي (جيوكو بيانو الكلاسيكي)",
+          "name_en": "Main Line (c3-d4)",
+          "eco": "C54",
+          "moves": [
+            {
+              "move": "c3",
+              "color": "white",
+              "explanation_ar": "تمهيد لدفع البيدق إلى d4 لبناء مركز قوي ومسيطر."
+            },
+            {
+              "move": "Nf6",
+              "color": "black",
+              "explanation_ar": "تطوير الحصان مع الهجوم المضاد على بيدق e4."
+            },
+            {
+              "move": "d4",
+              "color": "white",
+              "explanation_ar": "ضرب المركز مباشرة ومهاجمة الفيل في c5."
+            },
+            {
+              "move": "exd4",
+              "color": "black",
+              "explanation_ar": "أخذ البيدق لتخفيف الضغط وفتح الخطوط."
+            },
+            {
+              "move": "cxd4",
+              "color": "white",
+              "explanation_ar": "استعادة البيدق والسيطرة الكاملة على المركز مع مهاجمة الفيل."
+            },
+            {
+              "move": "Bb4+",
+              "color": "black",
+              "explanation_ar": "كش لإخراج الفيل من الهجوم وكسب وقت في التطوير."
+            },
+            {
+              "move": "Bd2",
+              "color": "white",
+              "explanation_ar": "تغطية الكش وتطوير الفيل مع اقتراح تكسير الفيلة."
+            },
+            {
+              "move": "Bxd2+",
+              "color": "black",
+              "explanation_ar": "تكسير الفيل لتقليل القطع المهاجمة."
+            },
+            {
+              "move": "Nbxd2",
+              "color": "white",
+              "explanation_ar": "إعادة الأخذ بالحصان والحفاظ على بيدق e4 محمياً."
+            },
+            {
+              "move": "d5",
+              "color": "black",
+              "explanation_ar": "ضربة مضادة حاسمة في المركز لتفكيك بيادق الأبيض."
+            },
+            {
+              "move": "exd5",
+              "color": "white",
+              "explanation_ar": "فتح عمود الملك."
+            },
+            {
+              "move": "Nxd5",
+              "color": "black",
+              "explanation_ar": "إعادة الأخذ بالحصان ووضعه في مربع مركزي ممتاز."
+            }
+          ]
+        },
+        {
+          "name_ar": "جيوكو بيانيسيمو (اللعبة الأهدأ)",
+          "name_en": "Giuoco Pianissimo",
+          "eco": "C53",
+          "moves": [
+            {
+              "move": "d3",
+              "color": "white",
+              "explanation_ar": "حماية بيدق e4 بهدوء والتحضير لخطة طويلة المدى."
+            },
+            {
+              "move": "Nf6",
+              "color": "black",
+              "explanation_ar": "تطوير طبيعي للحصان والضغط على e4."
+            },
+            {
+              "move": "O-O",
+              "color": "white",
+              "explanation_ar": "تأمين الملك وإدخال القلعة في اللعب."
+            },
+            {
+              "move": "d6",
+              "color": "black",
+              "explanation_ar": "حماية بيدق e5 وفتح الطريق أمام فيل الوزير."
+            },
+            {
+              "move": "c3",
+              "color": "white",
+              "explanation_ar": "تحضير لدفع d4 مستقبلاً وتأمين مربع هروب للفيل في b3 أو c2."
+            },
+            {
+              "move": "a6",
+              "color": "black",
+              "explanation_ar": "تأمين مربع هروب للفيل في a7 ضد هجوم b4."
+            }
+          ]
+        },
+        {
+          "name_ar": "جامبيت إيفانز",
+          "name_en": "Evans Gambit",
+          "eco": "C51-C52",
+          "description_ar": "تضحية جريئة ببيدق الجناح لبناء مركز كاسح وتسريع التطوير بشكل هائل.",
+          "moves": [
+            {
+              "move": "b4",
+              "color": "white",
+              "explanation_ar": "التضحية ببيدق لإبعاد الفيل الأسود وكسب وقت للهجوم."
+            },
+            {
+              "move": "Bxb4",
+              "color": "black",
+              "explanation_ar": "قبول التضحية ببيدق b4."
+            },
+            {
+              "move": "c3",
+              "color": "white",
+              "explanation_ar": "مهاجمة الفيل مجدداً والتحضير لنقلة d4."
+            },
+            {
+              "move": "Ba5",
+              "color": "black",
+              "explanation_ar": "أفضل تراجع للفيل للضغط على بيدق c3 وربطه."
+            },
+            {
+              "move": "d4",
+              "color": "white",
+              "explanation_ar": "ضرب المركز بقوة وفتح خطوط الهجوم على الملك الأسود."
+            },
+            {
+              "move": "exd4",
+              "color": "black",
+              "explanation_ar": "فتح المركز وتكسير بيادق الأبيض."
+            },
+            {
+              "move": "O-O",
+              "color": "white",
+              "explanation_ar": "تأمين الملك بسرعة ووضع القلعة في خدمة الهجوم."
+            }
+          ],
+          "declined": [
+            {
+              "move": "Bb6",
+              "color": "black",
+              "explanation_ar": "رفض الجامبيت والاحتفاظ بالفيل في وضع نشط دون الدخول في تعقيدات."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ar": "دفاع الحصانين",
+      "name_en": "Two Knights Defense",
+      "eco": "C55-C59",
+      "description_ar": "رد هجومي مضاد من الأسود يركز على الهجوم الفوري على بيدق e4 بدلاً من تطوير الفيل.",
+      "moves": [
+        {
+          "move": "Nf6",
+          "color": "black",
+          "explanation_ar": "تطوير الحصان والهجوم مباشرة على بيدق e4."
+        }
+      ],
+      "sub_variations": [
+        {
+          "name_ar": "هجوم الكبد المقلي (Fried Liver Attack)",
+          "name_en": "Fried Liver Attack",
+          "eco": "C57",
+          "moves": [
+            {
+              "move": "Ng5",
+              "color": "white",
+              "explanation_ar": "تشكيل تهديد مباشر ومزدوج على بيدق f7 بالحصان والفيل."
+            },
+            {
+              "move": "d5",
+              "color": "black",
+              "explanation_ar": "الرد الإجباري الأفضل لقطع طريق الفيل الأبيض."
+            },
+            {
+              "move": "exd5",
+              "color": "white",
+              "explanation_ar": "أخذ البيدق ومهاجمة الحصان في c6."
+            },
+            {
+              "move": "Nxd5",
+              "color": "black",
+              "explanation_ar": "خطأ تكتيكي يسمح بتضحية الكبد المقلي."
+            },
+            {
+              "move": "Nxf7",
+              "color": "white",
+              "explanation_ar": "تضحية شهيرة بالحصان لإخراج الملك الأسود إلى العراء."
+            },
+            {
+              "move": "Kxf7",
+              "color": "black",
+              "explanation_ar": "إجبار الملك على أخذ الحصان."
+            },
+            {
+              "move": "Qf3+",
+              "color": "white",
+              "explanation_ar": "كش مزدوج ومهاجمة الملك والحصان المربوط في d5."
+            },
+            {
+              "move": "Ke6",
+              "color": "black",
+              "explanation_ar": "النقلة الوحيدة لحماية الحصان لكنها تعرض الملك لخطر شديد."
+            },
+            {
+              "move": "Nc3",
+              "color": "white",
+              "explanation_ar": "زيادة الضغط على الحصان المربوط في d5 بقطعة إضافية."
+            }
+          ]
+        },
+        {
+          "name_ar": "دفاع بوليريو (الرد الصحيح على Ng5)",
+          "name_en": "Polerio Defense",
+          "eco": "C58",
+          "moves": [
+            {
+              "move": "Ng5",
+              "color": "white",
+              "explanation_ar": "مهاجمة f7."
+            },
+            {
+              "move": "d5",
+              "color": "black",
+              "explanation_ar": "قطع وتر الفيل."
+            },
+            {
+              "move": "exd5",
+              "color": "white",
+              "explanation_ar": "أخذ البيدق."
+            },
+            {
+              "move": "Na5",
+              "color": "black",
+              "explanation_ar": "أفضل رد: التضحية ببيدق مقابل إبعاد الفيل واكتساب نشاط كبير."
+            },
+            {
+              "move": "Bb5+",
+              "color": "white",
+              "explanation_ar": "كش لإبقاء الفيل نشطاً ومضايقة الملك الأسود."
+            },
+            {
+              "move": "c6",
+              "color": "black",
+              "explanation_ar": "اعتراض الكش ومهاجمة الفيل."
+            },
+            {
+              "move": "dxc6",
+              "color": "white",
+              "explanation_ar": "أخذ البيدق."
+            },
+            {
+              "move": "bxc6",
+              "color": "black",
+              "explanation_ar": "استعادة البيدق وفتح الخطوط لقطع الأسود."
+            },
+            {
+              "move": "Be2",
+              "color": "white",
+              "explanation_ar": "تراجع الفيل إلى بر الأمان."
+            },
+            {
+              "move": "h6",
+              "color": "black",
+              "explanation_ar": "طرد الحصان الأبيض من g5."
+            },
+            {
+              "move": "Nf3",
+              "color": "white",
+              "explanation_ar": "تراجع الحصان مع بقاء الأسود متفوقاً في النشاط."
+            }
+          ]
+        },
+        {
+          "name_ar": "هجوم تراكسلر المضاد",
+          "name_en": "Traxler Counterattack",
+          "eco": "C57",
+          "moves": [
+            {
+              "move": "Ng5",
+              "color": "white",
+              "explanation_ar": "مهاجمة f7."
+            },
+            {
+              "move": "Bc5",
+              "color": "black",
+              "explanation_ar": "تجاهل التهديد والرد بتضحية مجنونة تستهدف f2."
+            }
+          ]
+        },
+        {
+          "name_ar": "التفريع الحديث (d3)",
+          "name_en": "Modern Two Knights (d3)",
+          "eco": "C55",
+          "moves": [
+            {
+              "move": "d3",
+              "color": "white",
+              "explanation_ar": "حماية بيدق e4 وتجنب تعقيدات Ng5."
+            },
+            {
+              "move": "Be7",
+              "color": "black",
+              "explanation_ar": "تطوير هادئ للفيل وتحضير للتبييت."
+            },
+            {
+              "move": "O-O",
+              "color": "white",
+              "explanation_ar": "تأمين الملك."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name_ar": "الدفاع المجري",
+      "name_en": "Hungarian Defense",
+      "eco": "C50",
+      "description_ar": "رد دفاعي سلبي وصلب يهدف لتجنب التعقيدات التكتيكية.",
+      "moves": [
+        {
+          "move": "Be7",
+          "color": "black",
+          "explanation_ar": "تطوير الفيل لمربع آمن، لكنه يمنح الأبيض أفضلية في المساحة."
+        }
+      ]
+    },
+    {
+      "name_ar": "جامبيت روسو",
+      "name_en": "Rousseau Gambit",
+      "eco": "C50",
+      "description_ar": "جامبيت جانبي حاد للأسود يسعى لفتح خطوط الهجوم على f2.",
+      "moves": [
+        {
+          "move": "f5",
+          "color": "black",
+          "explanation_ar": "ضرب بيدق e4 بشكل مفاجئ ومحاولة فتح عمود القلعة f."
+        }
+      ]
+    },
+    {
+      "name_ar": "هجوم بلاكبيرن شيلينغ",
+      "name_en": "Blackburne Shilling Gambit",
+      "eco": "C50",
+      "description_ar": "فخ افتتاخي شهير في اللعب السريع لكنه غير سليم نظرياً.",
+      "moves": [
+        {
+          "move": "Nd4",
+          "color": "black",
+          "explanation_ar": "إغراء الأبيض بأخذ بيدق e5 المجاني لاصطياده."
+        },
+        {
+          "move": "Nxe5",
+          "color": "white",
+          "explanation_ar": "الوقوع في الفخ بأخذ البيدق."
+        },
+        {
+          "move": "Qg5",
+          "color": "black",
+          "explanation_ar": "هجوم مزدوج على الحصان وبيدق g2."
+        },
+        {
+          "move": "Nxf7",
+          "color": "white",
+          "explanation_ar": "تهديد الوزير والقلعة في محاولة للإنقاذ."
+        },
+        {
+          "move": "Qxg2",
+          "color": "black",
+          "explanation_ar": "مهاجمة القلعة في h1 وكش مات وشيك."
+        }
+      ]
+    }
+  ]
+}
