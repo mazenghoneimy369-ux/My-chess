@@ -373,8 +373,10 @@
     const STORAGE_KEY = 'chessfactor_italian_pro_v1';
     const SOUND_KEY = 'chessfactor_sound_enabled_v1';
 
+    // --- نظام صوت شبيه بـ Chess.com (نبضة خشبية مفلترة + نغمة إتمام الجزء) ---
     let soundEnabled = localStorage.getItem(SOUND_KEY) !== '0';
     let audioCtx = null;
+    let noiseBuffer = null;
 
     function getAudioCtx() {
       if (!soundEnabled) return null;
@@ -384,7 +386,55 @@
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       return audioCtx;
     }
-    function playTone({ freq = 220, endFreq = 110, duration = 0.08, type = 'triangle', gainPeak = 0.18, delay = 0 }) {
+
+    function getNoiseBuffer(ctx) {
+      if (noiseBuffer) return noiseBuffer;
+      const len = Math.floor(ctx.sampleRate * 0.08);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+      noiseBuffer = buf;
+      return buf;
+    }
+
+    function playWoodKnock({ freq = 195, q = 3.2, gainPeak = 0.42, delay = 0, duration = 0.075 }) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = getNoiseBuffer(ctx);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(freq * 2.2, now);
+      filter.Q.setValueAtTime(q, now);
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(gainPeak * 0.55, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(ctx.destination);
+      noise.start(now);
+
+      const osc = ctx.createOscillator();
+      const bodyFilter = ctx.createBiquadFilter();
+      bodyFilter.type = 'lowpass';
+      bodyFilter.frequency.setValueAtTime(920, now);
+      const oGain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.46, now + duration);
+      oGain.gain.setValueAtTime(0.001, now);
+      oGain.gain.linearRampToValueAtTime(gainPeak, now + 0.004);
+      oGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(bodyFilter);
+      bodyFilter.connect(oGain);
+      oGain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playNote({ freq, duration = 0.18, gainPeak = 0.14, delay = 0, type = 'sine' }) {
       const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime + delay;
@@ -392,32 +442,44 @@
       const gain = ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), now + duration);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + duration + 0.02);
+      osc.stop(now + duration + 0.03);
     }
-    function playMoveSound() { playTone({ freq: 260, endFreq: 115, duration: 0.075, type: 'triangle', gainPeak: 0.2 }); }
+
+    function playMoveSound() { playWoodKnock({ freq: 205, q: 3.4, gainPeak: 0.45, duration: 0.07 }); }
     function playCaptureSound() {
-      playTone({ freq: 195, endFreq: 68, duration: 0.11, type: 'sawtooth', gainPeak: 0.16 });
-      playTone({ freq: 420, endFreq: 180, duration: 0.055, type: 'triangle', gainPeak: 0.12, delay: 0.015 });
+      playWoodKnock({ freq: 165, q: 2.5, gainPeak: 0.56, duration: 0.095 });
+      playWoodKnock({ freq: 310, q: 4.5, gainPeak: 0.22, delay: 0.012, duration: 0.045 });
     }
     function playCastleSound() {
-      playTone({ freq: 250, endFreq: 120, duration: 0.07, type: 'triangle', gainPeak: 0.18 });
-      playTone({ freq: 310, endFreq: 150, duration: 0.075, type: 'triangle', gainPeak: 0.18, delay: 0.085 });
+      playWoodKnock({ freq: 195, q: 3.2, gainPeak: 0.42, delay: 0, duration: 0.065 });
+      playWoodKnock({ freq: 235, q: 3.6, gainPeak: 0.42, delay: 0.075, duration: 0.07 });
     }
-    function playCheckSound() { playTone({ freq: 580, endFreq: 440, duration: 0.13, type: 'sine', gainPeak: 0.14 }); }
-    function playErrorSound() { playTone({ freq: 150, endFreq: 115, duration: 0.12, type: 'sine', gainPeak: 0.12 }); }
+    function playCheckSound() {
+      playWoodKnock({ freq: 210, q: 3.0, gainPeak: 0.42, duration: 0.07 });
+      playNote({ freq: 660, duration: 0.14, gainPeak: 0.13, delay: 0.05 });
+    }
+    function playErrorSound() {
+      playNote({ freq: 185, duration: 0.11, gainPeak: 0.12, delay: 0, type: 'triangle' });
+      playNote({ freq: 145, duration: 0.14, gainPeak: 0.11, delay: 0.07, type: 'triangle' });
+    }
+    function playCompleteSound() {
+      playNote({ freq: 523.25, duration: 0.15, gainPeak: 0.14, delay: 0 });
+      playNote({ freq: 659.25, duration: 0.16, gainPeak: 0.14, delay: 0.11 });
+      playNote({ freq: 783.99, duration: 0.28, gainPeak: 0.16, delay: 0.22 });
+    }
+
     function playSoundForMove(stBefore, mv, san = '') {
       const isCapture = Boolean(stBefore.board[mv.to.r][mv.to.c] || mv.ep || san.includes('x'));
       if (mv.castle) playCastleSound();
       else if (isCapture) playCaptureSound();
       else playMoveSound();
-      if (san.includes('+') || san.includes('#')) setTimeout(() => playCheckSound(), 90);
+      if (san.includes('+') || san.includes('#')) setTimeout(() => playCheckSound(), 85);
     }
 
     const CHAPTERS = [
@@ -535,7 +597,6 @@
       }
     ];
 
-    // --- محرك شطرنج ---
     function cloneState(st) {
       return { board: st.board.map(r => r.slice()), turn: st.turn, castling: { ...st.castling }, ep: st.ep ? { ...st.ep } : null };
     }
@@ -722,7 +783,6 @@
       }) || null;
     }
 
-    // --- التخزين والحالة ---
     function loadStore() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
@@ -938,18 +998,25 @@
       document.getElementById('lastBtn').disabled = exploreMode || viewIndex >= plyIndex;
     }
 
+    function finishLine(ch, ln) {
+      store.progress[lineKey(ch, ln)] = expectedMoves.length;
+      saveStore();
+      renderLinesBar();
+      renderHeaderStats();
+      locked = false;
+      pgnStripEl.classList.remove('blurred');
+      titleEl.textContent = 'اكتمل التفريع';
+      descEl.textContent = 'ممتاز، خلصت التفريع ده.';
+      feedbackEl.className = 'feedback ok';
+      feedbackEl.textContent = '🎉 خلصت التفريع بالكامل!';
+      setTimeout(() => playCompleteSound(), 140);
+      render();
+    }
+
     function runBlackReplyIfAny() {
       const ch = currentChapter(), ln = currentLine();
       if (plyIndex >= expectedMoves.length) {
-        store.progress[lineKey(ch, ln)] = expectedMoves.length;
-        saveStore();
-        renderLinesBar();
-        renderHeaderStats();
-        locked = false;
-        pgnStripEl.classList.remove('blurred');
-        feedbackEl.className = 'feedback ok';
-        feedbackEl.textContent = '🎉 خلصت التفريع بالكامل!';
-        render();
+        finishLine(ch, ln);
         return;
       }
       const blackStep = expectedMoves[plyIndex];
@@ -965,15 +1032,17 @@
           saveStore();
           renderLinesBar();
           renderHeaderStats();
+          if (plyIndex >= expectedMoves.length) {
+            finishLine(ch, ln);
+            return;
+          }
           feedbackEl.className = 'feedback hint';
           feedbackEl.textContent = `الخصم لعب ${blackStep.san} — دورك الآن.`;
           locked = false;
-          if (plyIndex < expectedMoves.length) {
-            const nextW = expectedMoves[plyIndex];
-            const moveNum = Math.floor(plyIndex / 2) + 1;
-            titleEl.textContent = `${moveNum}. ${nextW.san}`;
-            descEl.textContent = quizMode ? 'وضع Quiz: الملاحظات مخفية.' : nextW.note;
-          }
+          const nextW = expectedMoves[plyIndex];
+          const moveNum = Math.floor(plyIndex / 2) + 1;
+          titleEl.textContent = `${moveNum}. ${nextW.san}`;
+          descEl.textContent = quizMode ? 'وضع Quiz: الملاحظات مخفية.' : nextW.note;
           render();
         }, 550);
       } else {
@@ -1056,7 +1125,6 @@
       }
     }
 
-    // تنقل، استكشاف، قلب، Quiz، صوت، PGN/JSON
     document.getElementById('firstBtn').addEventListener('click', () => { viewIndex = 0; render(); syncUI(); });
     document.getElementById('prevBtn').addEventListener('click', () => { if (viewIndex > 0) { viewIndex--; render(); syncUI(); } });
     document.getElementById('nextBtn').addEventListener('click', () => { if (viewIndex < plyIndex) { viewIndex++; render(); syncUI(); } });
