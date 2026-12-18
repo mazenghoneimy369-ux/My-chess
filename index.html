@@ -53,8 +53,7 @@
       cursor: pointer;
     }
 
-    /* 1. قائمة الافتتاحيات الديناميكية (أيقونات تحت بعضها) */
-    .openings-hub {
+    .hub-panel {
       background: var(--card);
       border: 1px solid #334155;
       border-radius: 14px;
@@ -71,12 +70,12 @@
       color: var(--muted);
       font-weight: 700;
     }
-    .openings-stack {
+    .stack-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
-    .opening-tile {
+    .tile-btn {
       width: 100%;
       display: flex;
       align-items: center;
@@ -89,31 +88,33 @@
       color: var(--text);
       cursor: pointer;
       text-align: right;
-      transition: border-color 0.15s, transform 0.12s;
+      transition: border-color 0.15s, background 0.15s;
     }
-    .opening-tile:hover { border-color: #38bdf8; }
-    .opening-tile.active {
+    .tile-btn:hover { border-color: #38bdf8; }
+    .tile-btn.completed {
       border-color: var(--accent);
-      background: rgba(34,197,94,0.14);
+      background: rgba(34, 197, 94, 0.16);
+      color: #dcfce7;
     }
     .tile-left { display: flex; align-items: center; gap: 10px; }
     .tile-icon {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
       background: #1e293b;
       border: 1px solid #334155;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       flex-shrink: 0;
     }
-    .tile-title { font-weight: 700; font-size: 0.95rem; }
-    .tile-sub { font-size: 0.76rem; color: var(--muted); }
-    .tile-arrow { color: #94a3b8; font-size: 1rem; }
+    .tile-title { font-weight: 700; font-size: 0.94rem; }
+    .tile-sub { font-size: 0.75rem; color: var(--muted); }
+    .tile-status { font-size: 0.8rem; font-weight: 700; color: #94a3b8; }
+    .tile-btn.completed .tile-status { color: #86efac; }
 
-    .active-opening-bar {
+    .active-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -133,7 +134,7 @@
       font-size: 0.82rem;
       cursor: pointer;
     }
-    .active-opening-label { font-weight: 700; font-size: 0.92rem; }
+    .active-label { font-weight: 700; font-size: 0.9rem; }
 
     .bar {
       display: flex;
@@ -155,12 +156,15 @@
       align-items: center;
       gap: 6px;
     }
-    .line-pill.active {
-      background: rgba(34,197,94,0.22);
-      color: #86efac;
+    .line-pill.completed {
       border-color: var(--accent);
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
     }
-    .line-pill.needs-review { border-color: var(--warn); }
+    .line-pill.active {
+      box-shadow: 0 0 0 2px #38bdf8;
+    }
+    .line-pill.needs-review:not(.completed) { border-color: var(--warn); }
     .dot-warn { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); display: inline-block; }
     .progress { text-align: center; font-size: 0.85rem; color: var(--muted); }
 
@@ -318,7 +322,7 @@
       overflow-x: auto;
       white-space: nowrap;
     }
-    .pgn-strip.blurred { filter: blur(5px); user-select: none; }
+    .pgn-strip.blurred { filter: blur(6px); user-select: none; }
     .feedback {
       margin-top: 10px;
       padding: 10px;
@@ -399,20 +403,29 @@
       </div>
     </header>
 
-    <!-- شاشة الأيقونات الديناميكية للافتتاحيات -->
-    <section class="openings-hub" id="openingsHub">
+    <section class="hub-panel" id="openingsHub">
       <div class="hub-head">
-        <span>اختر افتتاحاً لفتح تفريعاته</span>
+        <span>اختر افتتاحاً لعرض عناوين تفريعاته</span>
         <span id="openingsCount"></span>
       </div>
-      <div class="openings-stack" id="openingsStack"></div>
+      <div class="stack-list" id="openingsStack"></div>
     </section>
 
-    <!-- شريط الافتتاح المختار وتفريعاته -->
+    <section class="hub-panel" id="linesHub" style="display:none;">
+      <div class="active-bar">
+        <div class="active-label" id="linesHubTitle"></div>
+        <button class="back-btn" id="backToOpeningsBtn">← الافتتاحيات</button>
+      </div>
+      <div class="stack-list" id="linesStack"></div>
+    </section>
+
     <div id="trainingWorkspace" style="display:none; flex-direction:column; gap:10px;">
-      <div class="active-opening-bar">
-        <div class="active-opening-label" id="activeOpeningLabel"></div>
-        <button class="back-btn" id="backToHubBtn">← كل الافتتاحيات</button>
+      <div class="active-bar">
+        <div class="active-label" id="activeOpeningLabel"></div>
+        <div style="display:flex; gap:6px;">
+          <button class="back-btn" id="backToLinesBtn">← التفريعات</button>
+          <button class="back-btn" id="wsToOpeningsBtn">الافتتاحيات</button>
+        </div>
       </div>
       <div class="bar" id="linesBar"></div>
       <div class="progress" id="progress"></div>
@@ -424,11 +437,11 @@
             <div class="board" id="board"></div>
             <svg class="arrows-svg" id="arrowsSvg" viewBox="0 0 800 800" aria-hidden="true">
               <defs>
-                <marker id="headGreen" markerWidth="6" markerHeight="6" refX="4.2" refY="3" orient="auto">
-                  <path d="M0,0 L6,3 L0,6 Z" fill="#22c55e" />
+                <marker id="headGreen" markerWidth="3.2" markerHeight="3.2" refX="2.6" refY="1.6" orient="auto">
+                  <path d="M0,0 L3.2,1.6 L0,3.2 Z" fill="#22c55e" />
                 </marker>
-                <marker id="headRed" markerWidth="6" markerHeight="6" refX="4.2" refY="3" orient="auto">
-                  <path d="M0,0 L6,3 L0,6 Z" fill="#ef4444" />
+                <marker id="headRed" markerWidth="3.2" markerHeight="3.2" refX="2.6" refY="1.6" orient="auto">
+                  <path d="M0,0 L3.2,1.6 L0,3.2 Z" fill="#ef4444" />
                 </marker>
               </defs>
             </svg>
@@ -436,8 +449,8 @@
           <div class="files" id="files"></div>
         </div>
         <div class="arrow-legend" id="arrowLegend">
-          <span class="leg-item"><span class="leg-dot" style="background:#22c55e;"></span>أخضر: مسار النقلة</span>
-          <span class="leg-item"><span class="leg-dot" style="background:#ef4444;"></span>أحمر: أكل / مهاجمة / تهديد</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#22c55e;"></span>أخضر: حركتك (قبل التنفيذ)</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#ef4444;"></span>أحمر: تهديد/أكل عند الخصم (بعد التنفيذ)</span>
         </div>
         <div class="nav-bar">
           <button class="nav-btn" id="firstBtn" title="البداية">|&lt;</button>
@@ -468,7 +481,6 @@
       </div>
     </div>
 
-    <!-- زر سريع لإضافة افتتاح حتى من شاشة الأيقونات -->
     <button class="act btn-icon" id="hubAddBtn" style="width:100%;">+ إضافة افتتاح جديد أو تصدير openings.json</button>
   </div>
 
@@ -476,13 +488,13 @@
     <div class="modal">
       <h2>إدارة الافتتاحيات وملف openings.json</h2>
       <div class="helper-note">
-        لإضافة افتتاح يظهر <strong>لكل الناس</strong> بدون تعديل الكود: اضغط «تصدير openings.json» وارفع الملف بجانب <code>index.html</code> على الاستضافة أو GitHub.
+        لإضافة افتتاح يظهر <strong>لكل الناس</strong> بدون تعديل الكود: اضغط «تصدير openings.json» وارفع الملف بجانب <code>index.html</code>.
       </div>
-      <input id="openingIcon" type="text" placeholder="أيقونة الافتتاح (مثال: ⚔️ أو 🛡️ أو 👑)" maxlength="4" />
+      <input id="openingIcon" type="text" placeholder="أيقونة الافتتاح (مثال: ⚔️ أو 🛡️)" maxlength="4" />
       <input id="openingTitle" type="text" placeholder="اسم الافتتاح (مثال: الدفاع الصقلي Sicilian)" />
-      <input id="lineName" type="text" placeholder="اسم التفريع الأول (مثال: Open Sicilian)" />
+      <input id="lineName" type="text" placeholder="اسم التفريع الأول" />
       <input id="linePlan" type="text" placeholder="خطة التفريع باختصار" />
-      <textarea id="ioArea" placeholder="1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 ... أو الصق JSON كامل هنا"></textarea>
+      <textarea id="ioArea" placeholder="1. e4 c5 2. Nf3 d6 ... أو الصق JSON كامل هنا"></textarea>
       <div class="modal-row">
         <button id="addOpeningBtn" style="background:#22c55e;color:#0f172a;">إضافة كـ افتتاح جديد</button>
         <button id="exportOpeningsFileBtn" style="background:#38bdf8;color:#0f172a;">تصدير openings.json</button>
@@ -507,10 +519,9 @@
 
     const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
     const FILES = ['a','b','c','d','e','f','g','h'];
-    const STORAGE_KEY = 'chessfactor_openings_hub_v1';
+    const STORAGE_KEY = 'chessfactor_openings_hub_v2';
     const SOUND_KEY = 'chessfactor_sound_enabled_v1';
 
-    // --- نظام صوت شبيه بـ Chess.com ---
     let soundEnabled = localStorage.getItem(SOUND_KEY) !== '0';
     let audioCtx = null, noiseBuffer = null;
     function getAudioCtx() {
@@ -523,14 +534,14 @@
     }
     function getNoiseBuffer(ctx) {
       if (noiseBuffer) return noiseBuffer;
-      const len = Math.floor(ctx.sampleRate * 0.08);
+      const len = Math.floor(ctx.sampleRate * 0.075);
       const buf = ctx.createBuffer(1, len, ctx.sampleRate);
       const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
       noiseBuffer = buf;
       return buf;
     }
-    function playWoodKnock({ freq = 195, q = 3.2, gainPeak = 0.42, delay = 0, duration = 0.075 }) {
+    function playWoodKnock({ freq = 205, q = 3.8, gainPeak = 0.46, delay = 0, duration = 0.068 }) {
       const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime + delay;
@@ -538,28 +549,28 @@
       noise.buffer = getNoiseBuffer(ctx);
       const filter = ctx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(freq * 2.2, now);
+      filter.frequency.setValueAtTime(freq * 2.4, now);
       filter.Q.setValueAtTime(q, now);
       const nGain = ctx.createGain();
-      nGain.gain.setValueAtTime(gainPeak * 0.55, now);
+      nGain.gain.setValueAtTime(gainPeak * 0.62, now);
       nGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
       noise.connect(filter); filter.connect(nGain); nGain.connect(ctx.destination);
       noise.start(now);
 
       const osc = ctx.createOscillator();
       const bodyFilter = ctx.createBiquadFilter();
-      bodyFilter.type = 'lowpass'; bodyFilter.frequency.setValueAtTime(920, now);
+      bodyFilter.type = 'lowpass'; bodyFilter.frequency.setValueAtTime(1050, now);
       const oGain = ctx.createGain();
-      osc.type = 'sine';
+      osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, now);
-      osc.frequency.exponentialRampToValueAtTime(freq * 0.46, now + duration);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.48, now + duration);
       oGain.gain.setValueAtTime(0.001, now);
-      oGain.gain.linearRampToValueAtTime(gainPeak, now + 0.004);
+      oGain.gain.linearRampToValueAtTime(gainPeak, now + 0.003);
       oGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
       osc.connect(bodyFilter); bodyFilter.connect(oGain); oGain.connect(ctx.destination);
       osc.start(now); osc.stop(now + duration + 0.02);
     }
-    function playNote({ freq, duration = 0.18, gainPeak = 0.14, delay = 0, type = 'sine' }) {
+    function playNote({ freq, duration = 0.16, gainPeak = 0.12, delay = 0, type = 'sine' }) {
       const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime + delay;
@@ -568,62 +579,61 @@
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
+      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
       osc.connect(gain); gain.connect(ctx.destination);
       osc.start(now); osc.stop(now + duration + 0.03);
     }
-    function playMoveSound() { playWoodKnock({ freq: 205, q: 3.4, gainPeak: 0.45, duration: 0.07 }); }
+    function playMoveSound() { playWoodKnock({ freq: 215, q: 3.9, gainPeak: 0.48, duration: 0.065 }); }
     function playCaptureSound() {
-      playWoodKnock({ freq: 165, q: 2.5, gainPeak: 0.56, duration: 0.095 });
-      playWoodKnock({ freq: 310, q: 4.5, gainPeak: 0.22, delay: 0.012, duration: 0.045 });
+      playWoodKnock({ freq: 168, q: 2.7, gainPeak: 0.58, duration: 0.09 });
+      playWoodKnock({ freq: 335, q: 4.8, gainPeak: 0.25, delay: 0.01, duration: 0.042 });
     }
     function playCastleSound() {
-      playWoodKnock({ freq: 195, q: 3.2, gainPeak: 0.42, delay: 0, duration: 0.065 });
-      playWoodKnock({ freq: 235, q: 3.6, gainPeak: 0.42, delay: 0.075, duration: 0.07 });
+      playWoodKnock({ freq: 205, q: 3.6, gainPeak: 0.44, delay: 0, duration: 0.06 });
+      playWoodKnock({ freq: 250, q: 4.0, gainPeak: 0.44, delay: 0.072, duration: 0.065 });
     }
     function playCheckSound() {
-      playWoodKnock({ freq: 210, q: 3.0, gainPeak: 0.42, duration: 0.07 });
-      playNote({ freq: 660, duration: 0.14, gainPeak: 0.13, delay: 0.05 });
+      playWoodKnock({ freq: 220, q: 3.4, gainPeak: 0.44, duration: 0.065 });
+      playNote({ freq: 720, duration: 0.13, gainPeak: 0.12, delay: 0.045 });
     }
     function playErrorSound() {
-      playNote({ freq: 185, duration: 0.11, gainPeak: 0.12, delay: 0, type: 'triangle' });
-      playNote({ freq: 145, duration: 0.14, gainPeak: 0.11, delay: 0.07, type: 'triangle' });
+      playNote({ freq: 175, duration: 0.1, gainPeak: 0.11, delay: 0, type: 'triangle' });
+      playNote({ freq: 135, duration: 0.13, gainPeak: 0.1, delay: 0.065, type: 'triangle' });
     }
     function playCompleteSound() {
-      playNote({ freq: 523.25, duration: 0.15, gainPeak: 0.14, delay: 0 });
-      playNote({ freq: 659.25, duration: 0.16, gainPeak: 0.14, delay: 0.11 });
-      playNote({ freq: 783.99, duration: 0.28, gainPeak: 0.16, delay: 0.22 });
+      playNote({ freq: 523.25, duration: 0.14, gainPeak: 0.13, delay: 0 });
+      playNote({ freq: 659.25, duration: 0.15, gainPeak: 0.13, delay: 0.1 });
+      playNote({ freq: 783.99, duration: 0.26, gainPeak: 0.15, delay: 0.2 });
     }
     function playSoundForMove(stBefore, mv, san = '') {
       const isCapture = Boolean(stBefore.board[mv.to.r][mv.to.c] || mv.ep || san.includes('x'));
       if (mv.castle) playCastleSound();
       else if (isCapture) playCaptureSound();
       else playMoveSound();
-      if (san.includes('+') || san.includes('#')) setTimeout(() => playCheckSound(), 85);
+      if (san.includes('+') || san.includes('#')) setTimeout(() => playCheckSound(), 80);
     }
 
-    // الافتتاحات الأساسية (تظهر كأيقونات ديناميكية)
     const DEFAULT_OPENINGS = [
       {
         id: 'italian-game',
         icon: '🇮🇹',
         title: 'الافتتاح الإيطالي',
-        subtitle: 'Giuoco Piano • Greco • Pianissimo • Two Knights',
+        subtitle: 'اضغط لفتح عناوين التفريعات',
         lines: [
           {
             id: 'main-d6',
-            name: 'الرئيسي (5...d6)',
+            name: 'التفريع الرئيسي (5...d6)',
             plan: 'تأمين الملك، دعم d4 بـ c3، ثم ربط الرخ على e1.',
             pgn: 'e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 c3 d6 d4 exd4 cxd4 Bb6 Nc3 O-O Re1 Bg4 Be3',
-            notes: { 0: 'السيطرة على المركز.', 2: 'مهاجمة e5.', 4: 'الضغط على f7.', 6: 'تأمين الملك.', 8: 'تحضير لكسر الوسط.', 10: 'كسر المركز.', 12: 'استعادة البيدق.', 14: 'إكمال انتشار الأحصنة.', 16: 'ربط الرخ في الوسط.', 18: 'تثبيت d4 وتجهيز Middle Game.' }
+            notes: { 0: 'السيطرة على المركز.', 2: 'مهاجمة e5.', 4: 'الضغط على f7.', 6: 'تأمين الملك.', 8: 'تحضير لكسر الوسط.', 10: 'كسر المركز.', 12: 'استعادة البيدق.', 14: 'إكمال انتشار الأحصنة.', 16: 'ربط الرخ في الوسط.', 18: 'تثبيت d4.' }
           },
           {
             id: 'greco-modern',
             name: 'Greco Gambit (6.e5)',
             plan: 'دفع e5 لكسب مساحة وتفكيك دفاع الأسود.',
             pgn: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 e5 Ng4 cxd4 Bb6 O-O',
-            notes: { 10: 'الاندفاع الحديث في Greco Gambit.', 14: 'استعادة التوازن بضغط قوي.' }
+            notes: { 10: 'الاندفاع الحديث في Greco Gambit.', 14: 'استعادة التوازن.' }
           },
           {
             id: 'fried-liver',
@@ -631,12 +641,18 @@
             plan: 'ضغط مباشر على f7 وفتح معركة تكتيكية.',
             pgn: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6',
             notes: { 6: 'مهاجمة f7.', 10: 'تضحية Fried Liver.', 12: 'كش بالوزير وفتح الهجوم.' }
+          },
+          {
+            id: 'giuoco-pianissimo',
+            name: 'Giuoco Pianissimo (c3 + d3)',
+            plan: 'بناء هادئ ومتماسك وتأجيل كسر الوسط.',
+            pgn: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 Nbd2 O-O O-O a6 Bb3',
+            notes: { 4: 'الضغط على f7.', 8: 'بناء هيكل بيدقي صلب.' }
           }
         ]
       }
     ];
 
-    // --- محرك شطرنج ---
     function cloneState(st) {
       return { board: st.board.map(r => r.slice()), turn: st.turn, castling: { ...st.castling }, ep: st.ep ? { ...st.ep } : null };
     }
@@ -661,8 +677,7 @@
     function nameToCoord(name) { return { c: FILES.indexOf(name[0]), r: 8 - Number(name[1]) }; }
 
     function isSquareAttacked(board, targetR, targetC, byWhite) {
-      const pawn = byWhite ? 'P' : 'p';
-      const pDir = byWhite ? 1 : -1;
+      const pawn = byWhite ? 'P' : 'p', pDir = byWhite ? 1 : -1;
       for (const dc of [-1, 1]) {
         const r = targetR + pDir, c = targetC + dc;
         if (r >= 0 && r < 8 && c >= 0 && c < 8 && board[r][c] === pawn) return true;
@@ -822,7 +837,6 @@
       }) || null;
     }
 
-    // --- التخزين ودمج openings.json ---
     function loadStore() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
@@ -853,15 +867,16 @@
         const data = await res.json();
         const list = Array.isArray(data) ? data : data.openings;
         mergeOpeningsList(list);
-        renderOpeningsHub();
-        renderHeaderStats();
-      } catch { /* يعمل عادي بدون ملف خارجي */ }
+        renderAllViews();
+      } catch {}
     }
 
-    // عناصر الواجهة
     const openingsHubEl = document.getElementById('openingsHub');
     const openingsStackEl = document.getElementById('openingsStack');
     const openingsCountEl = document.getElementById('openingsCount');
+    const linesHubEl = document.getElementById('linesHub');
+    const linesHubTitleEl = document.getElementById('linesHubTitle');
+    const linesStackEl = document.getElementById('linesStack');
     const workspaceEl = document.getElementById('trainingWorkspace');
     const activeOpeningLabelEl = document.getElementById('activeOpeningLabel');
     const linesBarEl = document.getElementById('linesBar');
@@ -882,17 +897,29 @@
     const exploreBtn = document.getElementById('exploreBtn');
     const ioModal = document.getElementById('ioModal');
 
+    let viewScreen = 'openings';
     let openingIndex = 0, lineIndex = 0, plyIndex = 0, viewIndex = 0;
-    let inWorkspace = false;
     let historyStates = [parseFen(START_FEN)];
     let expectedMoves = [];
     let selected = null, oppHighlight = null, showHint = false, locked = false, replyTimer = null;
     let flipped = false, quizMode = false, exploreMode = false;
     let exploreState = null, exploreSelected = null;
+    let postWhiteThreatArrows = [];
 
     function lineKey(op, ln) { return `${op.id}:${ln.id}`; }
     function currentOpening() { return OPENINGS[openingIndex]; }
     function currentLine() { return currentOpening()?.lines[lineIndex] || null; }
+
+    function isLineCompleted(op, ln) {
+      const k = lineKey(op, ln);
+      const seqLength = buildLineMoves(ln).length;
+      if (seqLength === 0) return false;
+      return (store.progress[k] || 0) >= seqLength;
+    }
+
+    function isOpeningCompleted(op) {
+      return op.lines.length > 0 && op.lines.every(ln => isLineCompleted(op, ln));
+    }
 
     function buildLineMoves(ln) {
       if (!ln) return [];
@@ -922,6 +949,14 @@
       return null;
     }
 
+    function showScreen(screen) {
+      viewScreen = screen;
+      openingsHubEl.style.display = screen === 'openings' ? 'flex' : 'none';
+      linesHubEl.style.display = screen === 'lines' ? 'flex' : 'none';
+      workspaceEl.style.display = screen === 'workspace' ? 'flex' : 'none';
+      renderAllViews();
+    }
+
     function initCoords() {
       const ranksEl = document.getElementById('ranks');
       const filesEl = document.getElementById('files');
@@ -936,11 +971,10 @@
       let total = 0, done = 0, reviewCount = 0;
       OPENINGS.forEach(op => op.lines.forEach(ln => {
         total++;
-        const seq = buildLineMoves(ln);
-        if ((store.progress[lineKey(op, ln)] || 0) >= seq.length && seq.length > 0) done++;
+        if (isLineCompleted(op, ln)) done++;
         if (needsReview(op, ln)) reviewCount++;
       }));
-      totalStatsEl.textContent = `إتمام التفريعات: ${done} / ${total}`;
+      totalStatsEl.textContent = `التفريعات المكتملة: ${done} / ${total}`;
       reviewBadgeEl.textContent = reviewCount ? `راجع دول الأول (${reviewCount})` : 'لا توجد أخطاء للمراجعة';
       openingsCountEl.textContent = `${OPENINGS.length} افتتاحات`;
     }
@@ -948,25 +982,52 @@
     function renderOpeningsHub() {
       openingsStackEl.innerHTML = '';
       OPENINGS.forEach((op, idx) => {
+        const doneOp = isOpeningCompleted(op);
+        const completedLinesCount = op.lines.filter(ln => isLineCompleted(op, ln)).length;
         const btn = document.createElement('button');
-        btn.className = `opening-tile ${inWorkspace && idx === openingIndex ? 'active' : ''}`;
+        btn.className = `tile-btn ${doneOp ? 'completed' : ''}`;
         btn.innerHTML = `
           <div class="tile-left">
             <div class="tile-icon">${op.icon || '♟️'}</div>
             <div>
               <div class="tile-title">${op.title}</div>
-              <div class="tile-sub">${op.subtitle || `${op.lines.length} تفريعات`}</div>
+              <div class="tile-sub">${op.lines.length} تفريعات (عناوين فقط)</div>
             </div>
           </div>
-          <div class="tile-arrow">←</div>
+          <div class="tile-status">${doneOp ? '✓ مكتمل' : `${completedLinesCount}/${op.lines.length}`}</div>
         `;
         btn.addEventListener('click', () => {
-          inWorkspace = true;
-          openingsHubEl.style.display = 'none';
-          workspaceEl.style.display = 'flex';
-          startOpeningLine(idx, 0);
+          openingIndex = idx;
+          showScreen('lines');
         });
         openingsStackEl.appendChild(btn);
+      });
+    }
+
+    function renderLinesHub() {
+      const op = currentOpening();
+      if (!op) return;
+      linesHubTitleEl.textContent = `${op.icon || '♟️'} ${op.title}`;
+      linesStackEl.innerHTML = '';
+      op.lines.forEach((ln, idx) => {
+        const done = isLineCompleted(op, ln);
+        const btn = document.createElement('button');
+        btn.className = `tile-btn ${done ? 'completed' : ''}`;
+        btn.innerHTML = `
+          <div class="tile-left">
+            <div class="tile-icon">${done ? '✓' : '▸'}</div>
+            <div>
+              <div class="tile-title">${ln.name}</div>
+              <div class="tile-sub">${done ? 'مكتمل (أخضر)' : 'اضغط لفتح التفريع'}</div>
+            </div>
+          </div>
+          <div class="tile-status">${done ? 'مكتمل' : 'ابدأ'}</div>
+        `;
+        btn.addEventListener('click', () => {
+          startOpeningLine(openingIndex, idx);
+          showScreen('workspace');
+        });
+        linesStackEl.appendChild(btn);
       });
     }
 
@@ -974,27 +1035,32 @@
       const op = currentOpening();
       linesBarEl.innerHTML = '';
       op.lines.forEach((ln, idx) => {
-        const seq = buildLineMoves(ln);
-        const done = store.progress[lineKey(op, ln)] || 0;
+        const done = isLineCompleted(op, ln);
         const btn = document.createElement('button');
-        btn.className = `line-pill ${idx === lineIndex ? 'active' : ''} ${needsReview(op, ln) ? 'needs-review' : ''}`;
-        btn.innerHTML = `${needsReview(op, ln) ? '<span class="dot-warn"></span>' : ''}${ln.name} (${done}/${seq.length})`;
+        btn.className = `line-pill ${idx === lineIndex ? 'active' : ''} ${done ? 'completed' : ''} ${needsReview(op, ln) ? 'needs-review' : ''}`;
+        btn.innerHTML = `${done ? '✓ ' : (needsReview(op, ln) ? '<span class="dot-warn"></span>' : '')}${ln.name}`;
         btn.addEventListener('click', () => startOpeningLine(openingIndex, idx));
         linesBarEl.appendChild(btn);
       });
     }
 
+    function renderAllViews() {
+      renderHeaderStats();
+      renderOpeningsHub();
+      renderLinesHub();
+      if (currentOpening()) renderLinesBar();
+    }
+
     function startOpeningLine(oIdx, lIdx = 0) {
       clearTimeout(replyTimer);
       openingIndex = oIdx; lineIndex = lIdx; plyIndex = 0; viewIndex = 0;
+      postWhiteThreatArrows = [];
       exploreMode = false; exploreState = null; exploreSelected = null;
       selected = null; oppHighlight = null; showHint = false; locked = false;
       historyStates = [parseFen(START_FEN)];
       expectedMoves = buildLineMoves(currentLine());
       activeOpeningLabelEl.textContent = `${currentOpening().icon || '♟️'} ${currentOpening().title}`;
-      renderOpeningsHub();
-      renderLinesBar();
-      renderHeaderStats();
+      renderAllViews();
       syncUI();
       render();
     }
@@ -1016,17 +1082,55 @@
         : `${ln.name} — النقلة ${moveNum} (معاينة ${viewIndex}/${plyIndex})`;
 
       const cur = expectedMoves[Math.min(plyIndex, expectedMoves.length - 1)];
-      titleEl.textContent = plyIndex >= expectedMoves.length ? 'اكتمل التفريع' : `${moveNum}. ${cur.san}`;
-      descEl.textContent = quizMode && plyIndex < expectedMoves.length
-        ? 'وضع Quiz: الأسهم والملاحظات مخفية — نفّذ النقلة من ذاكرتك.'
-        : (cur ? cur.note : 'ممتاز، خلصت التفريع ده.');
+      if (plyIndex >= expectedMoves.length) {
+        titleEl.textContent = 'اكتمل التفريع';
+        descEl.textContent = 'ممتاز، خلصت التفريع ده ولونه بقى أخضر.';
+      } else if (quizMode) {
+        titleEl.textContent = `النقلة ${moveNum} — Quiz`;
+        descEl.textContent = 'الأسهم واسم النقلة مخفيين — نفّذ النقلة من ذاكرتك.';
+      } else {
+        titleEl.textContent = `${moveNum}. ${cur.san}`;
+        descEl.textContent = cur.note;
+      }
       planBoxEl.textContent = ln.plan || '';
       pgnStripEl.textContent = expectedMoves.map((m, i) => (i % 2 === 0 ? `${Math.floor(i/2)+1}. ${m.san}` : m.san)).join(' ');
       feedbackEl.className = 'feedback';
       feedbackEl.textContent = '';
     }
 
-    // --- رسم الأسهم الخضراء (الانتقال) والحمراء (الأكل / المهاجمة / التهديد) ---
+    function computeWhiteThreats(boardAfterWhite, mv) {
+      const threats = [];
+      const mover = boardAfterWhite[mv.to.r][mv.to.c];
+      if (!mover || !isWhitePiece(mover)) return threats;
+      const type = mover.toUpperCase();
+      const addTarget = (tr, tc) => {
+        if (tr < 0 || tr > 7 || tc < 0 || tc > 7) return;
+        const t = boardAfterWhite[tr][tc];
+        if (t && !isWhitePiece(t)) threats.push({ from: mv.to, to: { r: tr, c: tc } });
+      };
+      if (type === 'P') {
+        addTarget(mv.to.r - 1, mv.to.c - 1);
+        addTarget(mv.to.r - 1, mv.to.c + 1);
+      } else if (type === 'N') {
+        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) addTarget(mv.to.r + dr, mv.to.c + dc);
+      } else if (type === 'B' || type === 'R' || type === 'Q') {
+        const dirs = [];
+        if (type !== 'R') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+        if (type !== 'B') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+        for (const [dr, dc] of dirs) {
+          let nr = mv.to.r + dr, nc = mv.to.c + dc;
+          while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+            const t = boardAfterWhite[nr][nc];
+            if (t) { if (!isWhitePiece(t)) threats.push({ from: mv.to, to: { r: nr, c: nc } }); break; }
+            nr += dr; nc += dc;
+          }
+        }
+      } else if (type === 'K') {
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) addTarget(mv.to.r + dr, mv.to.c + dc);
+      }
+      return threats.slice(0, 2);
+    }
+
     function sqCenter(r, c) {
       const vr = flipped ? 7 - r : r;
       const vc = flipped ? 7 - c : c;
@@ -1039,76 +1143,36 @@
       const dx = p2.x - p1.x, dy = p2.y - p1.y;
       const len = Math.hypot(dx, dy) || 1;
       const ux = dx / len, uy = dy / len;
-      const startX = p1.x + ux * 18, startY = p1.y + uy * 18;
-      const endX = p2.x - ux * 24, endY = p2.y - uy * 24;
+      const startX = p1.x + ux * 16, startY = p1.y + uy * 16;
+      const endX = p2.x - ux * 22, endY = p2.y - uy * 22;
 
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
       line.setAttribute('x1', startX); line.setAttribute('y1', startY);
       line.setAttribute('x2', endX); line.setAttribute('y2', endY);
       line.setAttribute('stroke', color);
-      line.setAttribute('stroke-width', '13');
+      line.setAttribute('stroke-width', '9');
       line.setAttribute('stroke-linecap', 'round');
       line.setAttribute('opacity', '0.88');
       line.setAttribute('marker-end', `url(#${markerId})`);
       arrowsSvgEl.appendChild(line);
     }
 
-    function findAttackTargets(board, r, c, piece) {
-      const w = isWhitePiece(piece);
-      const type = piece.toUpperCase();
-      const targets = [];
-      const checkSq = (tr, tc) => {
-        if (tr < 0 || tr > 7 || tc < 0 || tc > 7) return;
-        const t = board[tr][tc];
-        if (t && isWhitePiece(t) !== w) targets.push({ r: tr, c: tc });
-      };
-      if (type === 'P') {
-        const dir = w ? -1 : 1;
-        checkSq(r + dir, c - 1); checkSq(r + dir, c + 1);
-      } else if (type === 'N') {
-        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) checkSq(r + dr, c + dc);
-      } else if (type === 'B' || type === 'R' || type === 'Q') {
-        const dirs = [];
-        if (type !== 'R') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
-        if (type !== 'B') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
-        for (const [dr, dc] of dirs) {
-          let nr = r + dr, nc = c + dc;
-          while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
-            const t = board[nr][nc];
-            if (t) { if (isWhitePiece(t) !== w) targets.push({ r: nr, c: nc }); break; }
-            nr += dr; nc += dc;
-          }
-        }
-      } else if (type === 'K') {
-        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) checkSq(r + dr, c + dc);
-      }
-      return targets;
-    }
-
     function renderArrows() {
-      // إزالة الأسهم القديمة مع الحفاظ على <defs>
       const defs = arrowsSvgEl.querySelector('defs');
       arrowsSvgEl.innerHTML = '';
       if (defs) arrowsSvgEl.appendChild(defs);
 
-      // 4. في وضع Quiz نخفي كل الأسهم نهائياً
       if (quizMode || exploreMode) return;
 
       const st = historyStates[viewIndex];
       const cur = expectedMoves[plyIndex];
-      if (!st || !cur || viewIndex !== plyIndex || plyIndex >= expectedMoves.length) return;
 
-      // السهم الأخضر: يوضح القطعة وانتقالها
-      drawArrow(cur.mv.from, cur.mv.to, '#22c55e', 'headGreen');
+      if (st && st.turn === 'w' && cur && viewIndex === plyIndex && plyIndex < expectedMoves.length) {
+        drawArrow(cur.mv.from, cur.mv.to, '#22c55e', 'headGreen');
+      }
 
-      // السهم الأحمر: يوضح الأكل المباشر أو المهاجمة/التهديد
-      const targetPiece = st.board[cur.mv.to.r][cur.mv.to.c];
-      if (targetPiece || cur.mv.ep) {
-        drawArrow(cur.mv.from, cur.mv.to, '#ef4444', 'headRed');
-      } else {
-        const mover = st.board[cur.mv.from.r][cur.mv.from.c];
-        const attacks = mover ? findAttackTargets(cur.mv.next.board, cur.mv.to.r, cur.mv.to.c, mover) : [];
-        attacks.slice(0, 2).forEach(t => drawArrow(cur.mv.to, t, '#ef4444', 'headRed'));
+      if (postWhiteThreatArrows.length > 0 && viewIndex === plyIndex) {
+        postWhiteThreatArrows.forEach(t => drawArrow(t.from, t.to, '#ef4444', 'headRed'));
       }
     }
 
@@ -1152,12 +1216,13 @@
     }
 
     function finishLine(op, ln) {
-      store.progress[lineKey(op, ln)] = expectedMoves.length;
+      const k = lineKey(op, ln);
+      store.progress[k] = expectedMoves.length;
       saveStore();
-      renderLinesBar(); renderHeaderStats();
+      renderAllViews();
       locked = false; pgnStripEl.classList.remove('blurred'); arrowLegendEl.style.display = 'flex';
       titleEl.textContent = 'اكتمل التفريع';
-      descEl.textContent = 'ممتاز، خلصت التفريع ده.';
+      descEl.textContent = 'ممتاز، خلصت التفريع ده ولونه بقى أخضر.';
       feedbackEl.className = 'feedback ok';
       feedbackEl.textContent = '🎉 خلصت التفريع بالكامل!';
       setTimeout(() => playCompleteSound(), 140);
@@ -1171,23 +1236,24 @@
       const stBefore = historyStates[plyIndex];
       if (stBefore.turn === 'b') {
         replyTimer = setTimeout(() => {
+          postWhiteThreatArrows = [];
           oppHighlight = { from: coordToName(blackStep.mv.from.r, blackStep.mv.from.c), to: coordToName(blackStep.mv.to.r, blackStep.mv.to.c) };
           historyStates.push(blackStep.mv.next);
           plyIndex++; viewIndex = plyIndex;
           playSoundForMove(stBefore, blackStep.mv, blackStep.san);
           store.progress[lineKey(op, ln)] = Math.max(store.progress[lineKey(op, ln)] || 0, plyIndex);
           saveStore();
-          renderLinesBar(); renderHeaderStats();
+          renderAllViews();
           if (plyIndex >= expectedMoves.length) { finishLine(op, ln); return; }
           feedbackEl.className = 'feedback hint';
           feedbackEl.textContent = `الخصم لعب ${blackStep.san} — دورك الآن.`;
           locked = false;
           const nextW = expectedMoves[plyIndex];
           const moveNum = Math.floor(plyIndex / 2) + 1;
-          titleEl.textContent = `${moveNum}. ${nextW.san}`;
-          descEl.textContent = quizMode ? 'وضع Quiz: الأسهم والملاحظات مخفية.' : nextW.note;
+          titleEl.textContent = quizMode ? `النقلة ${moveNum} — Quiz` : `${moveNum}. ${nextW.san}`;
+          descEl.textContent = quizMode ? 'الأسهم واسم النقلة مخفيين.' : nextW.note;
           render();
-        }, 550);
+        }, 650);
       } else {
         locked = false; syncUI(); render();
       }
@@ -1229,10 +1295,12 @@
         historyStates.push(cur.mv.next);
         plyIndex++; viewIndex = plyIndex;
         selected = null; showHint = false; oppHighlight = null; locked = true;
+        postWhiteThreatArrows = quizMode ? [] : computeWhiteThreats(cur.mv.next.board, cur.mv);
+        getAudioCtx();
         playSoundForMove(stBefore, cur.mv, cur.san);
         store.progress[lineKey(op, ln)] = Math.max(store.progress[lineKey(op, ln)] || 0, plyIndex);
         saveStore();
-        renderLinesBar(); renderHeaderStats();
+        renderAllViews();
         feedbackEl.className = 'feedback ok';
         feedbackEl.textContent = `ممتاز (${cur.san})`;
         render();
@@ -1243,7 +1311,7 @@
         store.drills[k] = store.drills[k] || { errors: 0, hints: 0 };
         store.drills[k].errors++;
         saveStore();
-        renderLinesBar(); renderHeaderStats(); syncUI();
+        renderAllViews(); syncUI();
         playErrorSound();
         feedbackEl.className = 'feedback bad';
         feedbackEl.textContent = 'نقلة غير صحيحة، جرّب التلميح.';
@@ -1251,14 +1319,9 @@
       }
     }
 
-    // أزرار التنقل والتحكم
-    document.getElementById('backToHubBtn').addEventListener('click', () => {
-      clearTimeout(replyTimer);
-      inWorkspace = false;
-      workspaceEl.style.display = 'none';
-      openingsHubEl.style.display = 'flex';
-      renderOpeningsHub();
-    });
+    document.getElementById('backToOpeningsBtn').addEventListener('click', () => showScreen('openings'));
+    document.getElementById('backToLinesBtn').addEventListener('click', () => { clearTimeout(replyTimer); showScreen('lines'); });
+    document.getElementById('wsToOpeningsBtn').addEventListener('click', () => { clearTimeout(replyTimer); showScreen('openings'); });
     document.getElementById('firstBtn').addEventListener('click', () => { viewIndex = 0; render(); syncUI(); });
     document.getElementById('prevBtn').addEventListener('click', () => { if (viewIndex > 0) { viewIndex--; render(); syncUI(); } });
     document.getElementById('nextBtn').addEventListener('click', () => { if (viewIndex < plyIndex) { viewIndex++; render(); syncUI(); } });
@@ -1269,7 +1332,7 @@
       syncUI(); render();
     });
     document.getElementById('flipBtn').addEventListener('click', () => { flipped = !flipped; initCoords(); render(); });
-    quizBtn.addEventListener('click', () => { quizMode = !quizMode; showHint = false; syncUI(); render(); });
+    quizBtn.addEventListener('click', () => { quizMode = !quizMode; showHint = false; postWhiteThreatArrows = []; syncUI(); render(); });
     soundBtn.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       localStorage.setItem(SOUND_KEY, soundEnabled ? '1' : '0');
@@ -1284,20 +1347,20 @@
       store.drills[k] = store.drills[k] || { errors: 0, hints: 0 };
       store.drills[k].hints++;
       saveStore();
-      renderLinesBar(); renderHeaderStats(); syncUI();
+      renderAllViews(); syncUI();
       feedbackEl.className = 'feedback hint';
-      feedbackEl.textContent = `${coordToName(cur.mv.from.r, cur.mv.from.c)} → ${coordToName(cur.mv.to.r, cur.mv.to.c)} (${cur.san})`;
+      const fromTo = `${coordToName(cur.mv.from.r, cur.mv.from.c)} → ${coordToName(cur.mv.to.r, cur.mv.to.c)}`;
+      feedbackEl.textContent = quizMode ? `تلميح موضعي: ${fromTo}` : `${fromTo} (${cur.san})`;
       render();
     });
     document.getElementById('resetBtn').addEventListener('click', () => startOpeningLine(openingIndex, lineIndex));
     reviewBadgeEl.addEventListener('click', () => {
       const target = findNextReviewLine();
       if (!target) return;
-      inWorkspace = true; openingsHubEl.style.display = 'none'; workspaceEl.style.display = 'flex';
       startOpeningLine(target.oi, target.li);
+      showScreen('workspace');
     });
 
-    // نافذة إضافة افتتاح / تصدير openings.json / استيراد JSON
     const openModal = () => ioModal.classList.add('open');
     document.getElementById('ioBtn').addEventListener('click', openModal);
     document.getElementById('hubAddBtn').addEventListener('click', openModal);
@@ -1311,7 +1374,7 @@
         id: `op-${Date.now()}`,
         icon: document.getElementById('openingIcon').value.trim() || '♟️',
         title,
-        subtitle: document.getElementById('lineName').value.trim() || 'تفريع مضاف',
+        subtitle: 'اضغط لفتح عناوين التفريعات',
         lines: [{
           id: `ln-${Date.now()}`,
           name: document.getElementById('lineName').value.trim() || 'التفريع الرئيسي',
@@ -1324,8 +1387,8 @@
       saveStore();
       OPENINGS = [...DEFAULT_OPENINGS, ...store.customOpenings];
       ioModal.classList.remove('open');
-      inWorkspace = true; openingsHubEl.style.display = 'none'; workspaceEl.style.display = 'flex';
-      startOpeningLine(OPENINGS.length - 1, 0);
+      openingIndex = OPENINGS.length - 1;
+      showScreen('lines');
     });
 
     document.getElementById('exportOpeningsFileBtn').addEventListener('click', () => {
@@ -1348,13 +1411,12 @@
         OPENINGS = [...DEFAULT_OPENINGS];
         mergeOpeningsList(list);
         ioModal.classList.remove('open');
-        renderOpeningsHub(); renderHeaderStats();
+        renderAllViews();
       } catch { alert('JSON غير صالح'); }
     });
 
     initCoords();
-    renderOpeningsHub();
-    renderHeaderStats();
+    renderAllViews();
     tryLoadExternalOpenings();
   </script>
 </body>
