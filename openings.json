@@ -351,4 +351,90 @@
       ]
     }
   ]
-}
+},
+    {
+      "id": "white-traps",
+      "icon": "⚔️",
+      "title": "أفخاخ وماتات (White Traps)",
+      "subtitle": "اضغط لفتح عناوين التفريعات",
+      "lines": [
+        {
+          "id": "trap-fools-mate",
+          "name": "1. Fool's Mate",
+          "plan": "استغلال ضعف وتر h4-e1.",
+          "pgn": "f3 e5 g4 Qh4#",
+          "notes": { "2": "مات فوري بسبب فتح جناح الملك." }
+        },
+        {
+          "id": "trap-scholars-mate",
+          "name": "2. Scholar's Mate",
+          "plan": "الهجوم المبكر على f7.",
+          "pgn": "e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#",
+          "notes": { "4": "مات في 4 نقلات." }
+        },
+        {
+          "id": "trap-legal",
+          "name": "3. Legal's Trap Mate",
+          "plan": "التضحية بالوزير لمات بالحصان والفيل.",
+          "pgn": "e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#",
+          "notes": { "5": "التضحية بالوزير تفتح المات." }
+        },
+        {
+          "id": "trap-damiano",
+          "name": "4. Damiano Defense Mate",
+          "plan": "معاقبة النقلة الضعيفة f6.",
+          "pgn": "e4 e5 Nf3 f6 Nxe5 fxe5 Qh5+ Ke7 Qxe5+ Kf7 Bc4+ Kg6 Qf5+ Kh6 d4+ g5 h4 Be7 hxg5#",
+          "notes": { "3": "فتح وتر الملك مبكراً." }
+        },
+        {
+          "id": "trap-goring",
+          "name": "5. Goring Gambit Trap",
+          "plan": "فتح الأعمدة ضد الملك الأسود.",
+          "pgn": "e4 e5 Nf3 Nc6 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2 Bb4+ Nc3 Nf6 O-O O-O Nd5 Nxd5 exd5 Ne7 Qd4 f6 d6+ Kh8 dxe7 Qxe7 Rae1 Qc5 Re8 Rxe8 Qxf6 Re7 Qf8#",
+          "notes": { "15": "مات في الصف الأخير." }
+        },
+        {
+          "id": "trap-fishing-pole",
+          "name": "6. Fishing Pole Counter-Mate",
+          "plan": "فخ الحصان في جناح الملك.",
+          "pgn": "e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Ng4 h3 h5 hxg4 hxg4 Nh2 Qh4 Re1 Qxh2+ Kf1 Qh1+ Ke2 Qxg2 Rg1 Qxe4+ Kf1 Nd4 Nc3 Qf5 Bd3 Qf6 Ne4 Qh4 Ng3 d6 c3 Nf3 Rh1 Nh2+ Kg1 Nf3+ Kf1 Nh2+ Kg2 Qh3+ Kg1 Nf3#",
+          "notes": { "6": "فتح عمود h يجلب المات." }
+        },
+        {
+          "id": "trap-fried-liver",
+          "name": "7. Fried Liver Finish",
+          "plan": "التضحية على f7 وإخراج الملك للمركز.",
+          "pgn": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3 Nb4 Qe4 c6 a3 Na6 d4 Qf6 O-O Nc7 f4 exd4 f5+ Kd7 Bxd5 cxd5 Nxd5 Nxd5 Qxd5+ Kc7 Bf4+ Kb6 Qb3+ Ka6 Qa4+ Kb6 Rf3 a5 Rb3+ Ka6 Qb5+ Ka7 Qxa5#",
+          "notes": { "6": "التضحية تخرج الملك في منتصف الرقعة." }
+        },
+        {
+          "id": "trap-opera",
+          "name": "8. Morphy Opera Mate",
+          "plan": "التطوير السريع والتضحية بالوزير.",
+          "pgn": "e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#",
+          "notes": { "16": "تضحية الوزير المشهورة." }
+        },
+        {
+          "id": "trap-muzio",
+          "name": "9. Muzio Gambit Finish",
+          "plan": "هجوم ساحق على f7.",
+          "pgn": "e4 e5 f4 exf4 Nf3 g5 Bc4 g4 O-O gxf3 Qxf3 Qf6 e5 Qxe5 Bxf7+ Kxf7 d4 Qxd4+ Be3 Qf6 Bxf4 Bc5+ Kh1 d6 Nc3 Ne7 Rae1 Bf5 Rxe7+ Qxe7 Bxd6 Qxd6 Qxf5+ Kg7 Qxf7+ Kh6 Rf6+ Qxf6 Qxf6#",
+          "notes": { "5": "التضحية بالحصان للهجوم." }
+        },
+        {
+          "id": "trap-center-game",
+          "name": "10. Center Game Quick Mate",
+          "plan": "مطاردة الملك في الوسط.",
+          "pgn": "e4 e5 d4 exd4 Qxd4 Nc6 Qe3 Nf6 Nc3 Bb4 Bd2 O-O O-O-O Re8 Qg3 Nxe4 Nxe4 Rxe4 Bd3 Bxd2+ Rxd2 Re1+ Rd1 Rxd1+ Kxd1 d6 Nf3 Qf6 Re1 Be6 Ng5 Bxa2 Nxh7 Qh6 Ng5 f6 Ne6 Bxe6 Rxe6 Kf7 Re3 Re8 Bc4+ Kf8 Rxe8+ Kxe8 Qg8+ Kd7 Be6+ Ke7 Qf7+ Kd8 Qd7#",
+          "notes": { "25": "الوزير والفيل ينهيان المباراة." }
+        },
+        {
+          "id": "trap-giuoco-smothered",
+          "name": "11. Giuoco Piano Smothered Style",
+          "plan": "هجوم سريع بعد خطأ f3/g5.",
+          "pgn": "e4 e5 Nf3 Nc6 Bc4 Bc5 Ng5 Qxg5 d4 Qxg2 Rf1 Qxe4+ Be2 Nxd4 Nc3 Nf3#",
+          "notes": { "8": "مات بالحصان." }
+        }
+      ]
+    }
+
